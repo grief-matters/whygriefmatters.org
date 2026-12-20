@@ -6,8 +6,6 @@ import type { SocialVal } from "@content/model/person";
 
 import type { IconKey } from "@ui/utils/icon";
 
-import { paddingBottomMap, marginBottomMap } from "@styles/utils/spacing";
-
 import Container from "@ui/base/Container.astro";
 import PortableTextContentBlock from "@ui/base/PortableTextContentBlock.astro";
 import Stack from "@ui/base/Stack.astro";
@@ -45,22 +43,15 @@ const personEntry = await getEntry("people", personRef);
 
 <Stack>
   <Container size={2}>
-    <div
-      class:list={[
-        paddingBottomMap[4],
-        marginBottomMap[4],
-        "not-last:border-b border-b-line-coolNeutral--default",
-      ]}
-    >
+    <div class="person" data-padding-bottom="4" data-margin-bottom="4">
       <div
-        class:list={[
-          "space-y-3  md:gap-6",
-          personEntry?.data.avatar && "md:grid md:grid-cols-[1fr_2fr]",
-        ]}
+        class="stack person-layout"
+        data-gap="2"
+        data-with-avatar={personEntry?.data.avatar ? true : undefined}
       >
         {
           personEntry?.data.avatar && (
-            <div class="flex justify-center md:block">
+            <div class="avatar">
               {/* todo - fix */}
               {/* <PersonAvatar image={personEntry?.data.avatar ?? null} /> */}
             </div>
@@ -84,7 +75,7 @@ const personEntry = await getEntry("people", personRef);
           }
           {
             personEntry?.data.socials && (
-              <div class="flex gap-3">
+              <div class="socials">
                 {Object.entries(personEntry?.data.socials).map(([key, val]) => {
                   if (!val) {
                     return null;
@@ -93,15 +84,14 @@ const personEntry = await getEntry("people", personRef);
                   const socialConfig = socialConfigMap[key as SocialVal];
 
                   return (
-                    <a
-                      class="text-onSurface-coolNeutral--muted"
-                      href={socialConfig.hrefFn(val)}
-                    >
+                    <a class="social" href={socialConfig.hrefFn(val)}>
                       <Icon
                         size={3}
                         getIcon={(icons) => icons[socialConfig.icon as IconKey]}
                       />
-                      <span class="sr-only">{socialConfig.a11yLabel}</span>
+                      <span class="visually-hidden">
+                        {socialConfig.a11yLabel}
+                      </span>
                     </a>
                   );
                 })}
@@ -121,3 +111,35 @@ const personEntry = await getEntry("people", personRef);
     </div>
   </Container>
 </Stack>
+
+<style>
+  .person:not(:last-child) {
+    border-bottom: 1px solid var(--color-line-cool-neutral-default);
+  }
+
+  .avatar {
+    display: flex;
+    justify-content: center;
+  }
+
+  .socials {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .social {
+    color: var(--color-on-surface-cool-neutral-muted);
+  }
+
+  @media (min-width: 48rem) {
+    .person-layout {
+      gap: var(--space-4);
+    }
+    .person-layout[data-with-avatar] {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+    }
+    .avatar {
+      display: block;
+    }
+  }
+</style>
