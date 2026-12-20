@@ -1,12 +1,21 @@
 /*
- * Global styles. Layer order: reset < legacy Tailwind < layouts.
+ * Global styles.
+ *
+ * Layer order (lowest to highest priority):
+ *   reset → [Tailwind theme/base/components] → layouts → props → [Tailwind utilities]
  * Unlayered rules (Astro scoped <style> blocks) beat every layer.
+ *
+ * Tailwind utilities sit last while they still exist so that classes left in
+ * unconverted markup keep winning exactly as they did before.
  */
-@layer reset, theme, base, components, utilities, layouts;
+@layer reset, theme, base, components, layouts, props, utilities;
 
 @import "./tokens.css";
 @import "./reset.css" layer(reset);
 @import "./layouts.css" layer(layouts);
+@import "./palettes.css" layer(props);
+@import "./spacing.css" layer(props);
+@import "./text.css" layer(props);
 
 /* ---- Legacy: removed once every component is migrated ---- */
 @import "tailwindcss";

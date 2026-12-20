@@ -188,6 +188,16 @@
   --font-size-3xl: 1.875rem;
   --font-size-4xl: 2.25rem;
 
+  /* Default line height paired with each font size */
+  --line-height-sm: 1.25rem;
+  --line-height-md: 1.5rem;
+  --line-height-lg: 1.75rem;
+  --line-height-xl: 1.75rem;
+  --line-height-2xl: 2rem;
+  --line-height-3xl: 2.25rem;
+  --line-height-4xl: 2.5rem;
+
+  /* Reading line heights used by Typography */
   --line-height-body: 1.75rem;
   --line-height-heading: 2rem;
 
@@ -208,6 +218,7 @@
   --duration-fast: 200ms;
   --duration-default: 300ms;
   --duration-slow: 500ms;
+  --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
 
   /* ---------- Layout ---------- */
   --width-content-narrow: 56rem;

@@ -1,14 +1,11 @@
 ---
 import type { Polymorphic } from "astro/types";
+
 import type {
   LayoutSurfaceVariantKey,
+  SpaceSetting,
   SurfaceColorVariant,
-} from "@styles/utils/color";
-import {
-  paddingXSettingMap,
-  paddingYSettingMap,
-  type SpaceSetting,
-} from "@styles/utils/spacing";
+} from "@styles/types";
 
 type SurfaceElement =
   | "div"
@@ -28,61 +25,65 @@ interface SurfaceOwnProps {
 
 type Props = Polymorphic<SurfaceOwnProps>;
 
-const colorMap: Record<
-  SurfaceColorVariant,
-  Record<LayoutSurfaceVariantKey, string>
-> = {
-  neutral: {
-    1: "bg-layoutSurface-neutral--1",
-    2: "bg-layoutSurface-neutral--2",
-    3: "bg-layoutSurface-neutral--3",
-    4: "bg-layoutSurface-neutral--4",
-  },
-  primary: {
-    1: "bg-layoutSurface-primary--1",
-    2: "bg-layoutSurface-primary--1",
-    3: "bg-layoutSurface-primary--1",
-    4: "bg-layoutSurface-primary--1",
-  },
-  secondary: {
-    1: "bg-layoutSurface-secondary--1",
-    2: "bg-layoutSurface-secondary--1",
-    3: "bg-layoutSurface-secondary--1",
-    4: "bg-layoutSurface-secondary--1",
-  },
-  tertiary: {
-    1: "bg-layoutSurface-tertiary--1",
-    2: "bg-layoutSurface-tertiary--2",
-    3: "bg-layoutSurface-tertiary--3",
-    4: "bg-layoutSurface-tertiary--1",
-  },
-  primaryContrast: {
-    1: "bg-layoutSurface-primaryContrast--1",
-    2: "bg-layoutSurface-primaryContrast--2",
-    3: "bg-layoutSurface-primaryContrast--1",
-    4: "bg-layoutSurface-primaryContrast--1",
-  },
-};
-
 const {
   as: Tag = "div",
-  colorVariant: variant = "neutral",
-  colorVariantKey: variantKey = 1,
+  colorVariant = "neutral",
+  colorVariantKey = 1,
   paddingX,
   paddingY,
   ...attrs
 } = Astro.props;
-
-const colorClass = colorMap[variant][variantKey] ?? colorMap.neutral[1];
 ---
 
 <Tag
-  class:list={[
-    colorClass,
-    paddingX ? paddingXSettingMap[paddingX] : null,
-    paddingY ? paddingYSettingMap[paddingY] : null,
-  ]}
+  data-layout-surface={colorVariant}
+  data-key={colorVariantKey}
+  data-padding-x={paddingX}
+  data-padding-y={paddingY}
   {...attrs}
 >
   <slot />
 </Tag>
+
+<style>
+  /*
+   * Variants without a token for a given key fall back to their key-1 color.
+   */
+  [data-layout-surface="neutral"] {
+    background-color: var(--color-layout-surface-neutral-1);
+  }
+  [data-layout-surface="neutral"][data-key="2"] {
+    background-color: var(--color-layout-surface-neutral-2);
+  }
+  [data-layout-surface="neutral"][data-key="3"] {
+    background-color: var(--color-layout-surface-neutral-3);
+  }
+  [data-layout-surface="neutral"][data-key="4"] {
+    background-color: var(--color-layout-surface-neutral-4);
+  }
+
+  [data-layout-surface="primary"] {
+    background-color: var(--color-layout-surface-primary-1);
+  }
+
+  [data-layout-surface="secondary"] {
+    background-color: var(--color-layout-surface-secondary-1);
+  }
+
+  [data-layout-surface="tertiary"] {
+    background-color: var(--color-layout-surface-tertiary-1);
+  }
+  [data-layout-surface="tertiary"][data-key="2"] {
+    background-color: var(--color-layout-surface-tertiary-2);
+  }
+  [data-layout-surface="tertiary"][data-key="3"] {
+    background-color: var(--color-layout-surface-tertiary-3);
+  }
+
+  [data-layout-surface="primaryContrast"] {
+    background-color: var(--color-layout-surface-primary-contrast-1);
+  }
+  [data-layout-surface="primaryContrast"][data-key="2"] {
+    background-color: var(--color-layout-surface-primary-contrast-2);
+  }
+</style>

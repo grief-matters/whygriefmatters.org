@@ -1,35 +1,25 @@
 ---
-import {
-  paddingXSettingMap,
-  paddingYSettingMap,
-  type SpaceSetting,
-} from "@styles/utils/spacing";
-
-type ContainerSize = 1 | 2;
+import type { SpaceSetting } from "@styles/types";
 
 interface Props {
-  size?: ContainerSize;
+  size?: 1 | 2;
   paddingX?: SpaceSetting;
   paddingY?: SpaceSetting;
-  additiveClasses?: string[];
 }
 
-const containerSizeToTWClass: Record<ContainerSize, string> = {
-  1: "max-w-4xl",
-  2: "max-w-6xl",
-};
-
-const { size, paddingX, paddingY, additiveClasses } = Astro.props;
+const { size = 1, paddingX, paddingY } = Astro.props;
 ---
 
-<div
-  class:list={[
-    "mx-auto",
-    containerSizeToTWClass[size ?? 1],
-    paddingX ? paddingXSettingMap[paddingX] : null,
-    paddingY ? paddingYSettingMap[paddingY] : null,
-    ...(additiveClasses ?? []),
-  ]}
->
+<div data-size={size} data-padding-x={paddingX} data-padding-y={paddingY}>
   <slot />
 </div>
+
+<style>
+  [data-size] {
+    margin-inline: auto;
+    max-width: var(--width-content-narrow);
+  }
+  [data-size="2"] {
+    max-width: var(--width-content-wide);
+  }
+</style>

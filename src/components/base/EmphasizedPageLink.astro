@@ -7,19 +7,29 @@ interface Props {
 const { to, label } = Astro.props;
 ---
 
-<a
-  class:list={[
-    "text-onSurface-primary--default",
-    "bg-contentSurface-neutral--prominent",
-    "inline-block",
-    "py-1 px-3",
-    "italic font-semibold text-balance",
-    "border-b-3 border-line-secondary--default hover:border-line-secondary--prominent",
-    "shadow-md hover:shadow-lg",
-    "duration-300",
-    "font-serif",
-  ]}
-  href={to}
->
+<a data-emphasized-link href={to}>
   {label}
 </a>
+
+<style>
+  [data-emphasized-link] {
+    display: inline-block;
+    padding: 0.25rem var(--space-2);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 600;
+    text-wrap: balance;
+    color: var(--color-on-surface-primary-default);
+    background-color: var(--color-content-surface-neutral-prominent);
+    border-bottom: 3px solid var(--color-line-secondary-default);
+    box-shadow: var(--shadow-md);
+    transition-duration: var(--duration-default);
+  }
+
+  @media (hover: hover) {
+    [data-emphasized-link]:hover {
+      border-bottom-color: var(--color-line-secondary-prominent);
+      box-shadow: var(--shadow-lg);
+    }
+  }
+</style>

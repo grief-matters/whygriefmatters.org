@@ -1,0 +1,144 @@
+/*
+ * Spacing props: map numeric `SpaceSetting` props onto the --space-* scale.
+ * Imported into the `props` layer by global.css.
+ *
+ *   <div data-padding-x="4" data-margin-bottom="2">
+ */
+
+/* ---------- padding ---------- */
+[data-padding="1"] {
+  padding: var(--space-1);
+}
+[data-padding="2"] {
+  padding: var(--space-2);
+}
+[data-padding="3"] {
+  padding: var(--space-3);
+}
+[data-padding="4"] {
+  padding: var(--space-4);
+}
+[data-padding="5"] {
+  padding: var(--space-5);
+}
+[data-padding="6"] {
+  padding: var(--space-6);
+}
+[data-padding="7"] {
+  padding: var(--space-7);
+}
+
+/* ---------- padding-x ---------- */
+[data-padding-x="1"] {
+  padding-inline: var(--space-1);
+}
+[data-padding-x="2"] {
+  padding-inline: var(--space-2);
+}
+[data-padding-x="3"] {
+  padding-inline: var(--space-3);
+}
+[data-padding-x="4"] {
+  padding-inline: var(--space-4);
+}
+[data-padding-x="5"] {
+  padding-inline: var(--space-5);
+}
+[data-padding-x="6"] {
+  padding-inline: var(--space-6);
+}
+[data-padding-x="7"] {
+  padding-inline: var(--space-7);
+}
+
+/* ---------- padding-y ---------- */
+[data-padding-y="1"] {
+  padding-block: var(--space-1);
+}
+[data-padding-y="2"] {
+  padding-block: var(--space-2);
+}
+[data-padding-y="3"] {
+  padding-block: var(--space-3);
+}
+[data-padding-y="4"] {
+  padding-block: var(--space-4);
+}
+[data-padding-y="5"] {
+  padding-block: var(--space-5);
+}
+[data-padding-y="6"] {
+  padding-block: var(--space-6);
+}
+[data-padding-y="7"] {
+  padding-block: var(--space-7);
+}
+
+/* ---------- padding-bottom ---------- */
+[data-padding-bottom="1"] {
+  padding-bottom: var(--space-1);
+}
+[data-padding-bottom="2"] {
+  padding-bottom: var(--space-2);
+}
+[data-padding-bottom="3"] {
+  padding-bottom: var(--space-3);
+}
+[data-padding-bottom="4"] {
+  padding-bottom: var(--space-4);
+}
+[data-padding-bottom="5"] {
+  padding-bottom: var(--space-5);
+}
+[data-padding-bottom="6"] {
+  padding-bottom: var(--space-6);
+}
+[data-padding-bottom="7"] {
+  padding-bottom: var(--space-7);
+}
+
+/* ---------- margin ---------- */
+[data-margin="1"] {
+  margin: var(--space-1);
+}
+[data-margin="2"] {
+  margin: var(--space-2);
+}
+[data-margin="3"] {
+  margin: var(--space-3);
+}
+[data-margin="4"] {
+  margin: var(--space-4);
+}
+[data-margin="5"] {
+  margin: var(--space-5);
+}
+[data-margin="6"] {
+  margin: var(--space-6);
+}
+[data-margin="7"] {
+  margin: var(--space-7);
+}
+
+/* ---------- margin-bottom ---------- */
+[data-margin-bottom="1"] {
+  margin-bottom: var(--space-1);
+}
+[data-margin-bottom="2"] {
+  margin-bottom: var(--space-2);
+}
+[data-margin-bottom="3"] {
+  margin-bottom: var(--space-3);
+}
+[data-margin-bottom="4"] {
+  margin-bottom: var(--space-4);
+}
+[data-margin-bottom="5"] {
+  margin-bottom: var(--space-5);
+}
+[data-margin-bottom="6"] {
+  margin-bottom: var(--space-6);
+}
+[data-margin-bottom="7"] {
+  margin-bottom: var(--space-7);
+}

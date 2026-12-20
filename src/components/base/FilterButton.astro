@@ -1,8 +1,7 @@
 ---
-import Icon from "@ui/base/Icon.astro";
-import { paddingXSettingMap } from "@styles/utils/spacing";
-import { textPresetClassMap } from "@styles/utils/typography";
 import type { HTMLAttributes } from "astro/types";
+
+import Icon from "@ui/base/Icon.astro";
 
 interface Props extends HTMLAttributes<"button"> {
   label: string;
@@ -11,18 +10,7 @@ interface Props extends HTMLAttributes<"button"> {
 const { label, ...attrs } = Astro.props;
 ---
 
-<button
-  class:list={[
-    textPresetClassMap["subtitle-1"],
-    paddingXSettingMap[2],
-    "py-1",
-    "rounded-full",
-    "border",
-    "flex items-center gap-1.5",
-    "transition-colors duration-300",
-  ]}
-  {...attrs}
->
+<button data-filter-button data-text="subtitle-1" {...attrs}>
   {label}
   <span data-icon-check>
     <Icon getIcon={(icons) => icons.check} size={1} />
@@ -30,6 +18,22 @@ const { label, ...attrs } = Astro.props;
 </button>
 
 <style>
+  /*
+   * Colors come from the parent (see DemographicFilter / SearchFilterPanel),
+   * which set background and border colors per filter state.
+   */
+  [data-filter-button] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0.25rem var(--space-2);
+    border-width: 1px;
+    border-radius: var(--radius-full);
+    transition-property: color, background-color, border-color;
+    transition-duration: var(--duration-default);
+    transition-timing-function: var(--ease-default);
+  }
+
   /* Hide the check by default; show it whenever this button is active.
      Hover state intentionally has no rule — once the button is active,
      the check stays visible during hover as well. */

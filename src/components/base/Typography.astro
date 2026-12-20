@@ -1,13 +1,12 @@
 ---
 import type { Polymorphic } from "astro/types";
 
-import {
-  textPresetMap,
-  type TextPreset,
-  type TextProminence,
-} from "@styles/utils/typography";
-import { textColorMap, type OnSurfaceColorVariant } from "@styles/utils/color";
-import type { SpaceSetting } from "@styles/utils/spacing";
+import type {
+  OnSurfaceColorVariant,
+  SpaceSetting,
+  TextPreset,
+  TextProminence,
+} from "@styles/types";
 
 export type TypographyTextElement = "p" | "span" | "h1" | "h2" | "h3" | "h4";
 
@@ -20,16 +19,6 @@ type TextProps = {
   marginBottom?: SpaceSetting;
   bold?: boolean;
   italic?: boolean;
-};
-
-const typographyMarginBottomMap: Record<SpaceSetting, string> = {
-  1: "mb-1",
-  2: "mb-3",
-  3: "mb-5",
-  4: "mb-8",
-  5: "",
-  6: "",
-  7: "",
 };
 
 type Props = Polymorphic<TextProps>;
@@ -46,21 +35,39 @@ const {
   ...attrs
 } = Astro.props;
 
-const preset = textPresetMap[variant];
-const variantClasses = [
-  preset.fontFamily,
-  preset.fontSize,
-  bold ? "font-bold" : preset.fontWeight,
-  italic ? "italic" : null,
-  variant === "subtitle-1"
-    ? textColorMap.coolNeutral.muted
-    : textColorMap[colorVariant][prominence],
-  Tag.startsWith("h") ? "leading-8 text-balance" : "leading-7",
-  textAlign === "center" ? "text-center" : null,
-  marginBottom && typographyMarginBottomMap[marginBottom],
-];
+// subtitle-1 is always muted cool-neutral, whatever color is requested
+const isSubtitle = variant === "subtitle-1";
 ---
 
-<Tag class:list={variantClasses} {...attrs}>
+<Tag
+  data-text={variant}
+  data-text-color={isSubtitle ? "coolNeutral" : colorVariant}
+  data-prominence={isSubtitle ? "muted" : prominence}
+  data-align={textAlign === "center" ? "center" : undefined}
+  data-margin-bottom={marginBottom}
+  data-bold={bold || undefined}
+  data-italic={italic || undefined}
+  {...attrs}
+>
   <slot />
 </Tag>
+
+<style>
+  /* Font family, size and color come from the data-text preset (text.css) */
+  [data-text] {
+    line-height: var(--line-height-body);
+  }
+  :is(h1, h2, h3, h4)[data-text] {
+    line-height: var(--line-height-heading);
+    text-wrap: balance;
+  }
+  [data-bold] {
+    font-weight: 700;
+  }
+  [data-italic] {
+    font-style: italic;
+  }
+  [data-align="center"] {
+    text-align: center;
+  }
+</style>

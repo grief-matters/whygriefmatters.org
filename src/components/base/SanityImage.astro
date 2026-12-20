@@ -6,14 +6,8 @@ import { getImageUrlBuilder } from "@sanity-integration/sanity-image-builder";
 import fallbackImg from "../../img/fallback.jpg";
 import type { SanityImageData } from "@content/model/image";
 
-const aspectMap = {
-  default: "aspect-7/5",
-  square: "aspect-square",
-  none: undefined,
-};
-
 type Format = "webp" | "jpg" | "png";
-type Aspect = keyof typeof aspectMap;
+type Aspect = "default" | "square" | "none";
 
 interface ImageSources {
   srcSet: string;
@@ -27,6 +21,7 @@ interface ImageProp {
 interface Props {
   image?: ImageProp | null;
   alt?: string;
+  /** @deprecated Tailwind classes; removed when PageHeaderLayout is converted */
   classList?: Array<string>;
   maxWidth?: number;
   priority?: boolean;
@@ -133,15 +128,28 @@ const hotspotY = `${(sanityImageSource?.image?.hotspot?.y ?? 0.5) * 100}%`;
         srcset={optimizedFallbackImgConfig.srcSet}
         sizes={optimizedFallbackImgConfig.sizes}
         loading={props.priority ? "eager" : "lazy"}
-        class:list={[
-          aspectMap[props.aspect ?? "default"],
-          objectFit === "cover" ? "object-cover" : "object-contain",
-          ...(props.classList ?? []),
-        ]}
+        data-aspect={props.aspect ?? "default"}
+        data-fit={objectFit}
+        class:list={props.classList}
       />
     </picture>
   )
 }
+
+<style>
+  [data-aspect="default"] {
+    aspect-ratio: 7 / 5;
+  }
+  [data-aspect="square"] {
+    aspect-ratio: 1 / 1;
+  }
+  [data-fit="cover"] {
+    object-fit: cover;
+  }
+  [data-fit="contain"] {
+    object-fit: contain;
+  }
+</style>
 
 <style define:vars={{ hotspotX, hotspotY }}>
   .hotspot {

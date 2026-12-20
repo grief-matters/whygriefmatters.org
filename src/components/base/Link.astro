@@ -1,6 +1,5 @@
 ---
-import { type OnSurfaceColorVariant, textColorMap } from "@styles/utils/color";
-import { type TextPreset, textPresetClassMap } from "@styles/utils/typography";
+import type { OnSurfaceColorVariant, TextPreset } from "@styles/types";
 
 interface Props {
   to: string;
@@ -27,42 +26,62 @@ const externalLinkAttrs = external
       target: "_blank",
     }
   : {};
-
-const decorationColorMap: Record<OnSurfaceColorVariant, string> = {
-  primary:
-    "decoration-onSurface-primary--default/25 hover:decoration-onSurface-primary--default",
-  secondary:
-    "decoration-onSurface-secondary--default/40 hover:decoration-onSurface-secondary--default",
-  tertiary:
-    "decoration-onSurface-tertiary--default/40 hover:decoration-onSurface-tertiary--default",
-  coolNeutral:
-    "decoration-onSurface-coolNeutral--muted/40 hover:decoration-onSurface-coolNeutral--muted",
-  warmNeutral:
-    "decoration-onSurface-warmNeutral--default/40 hover:decoration-onSurface-warmNeutral--default",
-  primaryContrast:
-    "decoration-onSurface-primaryContrast--default/40 hover:decoration-onSurface-primaryContrast--default",
-};
-
-const decorationStyle =
-  variant === "subtitle-1" ? "decoration-solid" : "decoration-dotted";
 ---
 
 <a
-  class:list={[
-    variant.startsWith("t") && "text-balance",
-    decorationStyle,
-    textPresetClassMap[variant],
-    "underline underline-offset-4",
-    decorationColorMap[colorVariant],
-    "transition duration-300",
-    variant === "subtitle-1"
-      ? textColorMap.coolNeutral.muted
-      : textColorMap[colorVariant]["default"],
-    textAlign && "text-center inline-block",
-  ]}
+  data-link
+  data-text={variant}
+  data-text-color={colorVariant}
+  data-align={textAlign === "center" ? "center" : undefined}
   href={to}
   {...attrs}
   {...externalLinkAttrs}
 >
   {label ?? <slot />}
 </a>
+
+<style>
+  [data-link] {
+    --_decoration: var(--palette-text);
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-decoration-color: color-mix(
+      in oklab,
+      var(--_decoration) 40%,
+      transparent
+    );
+    text-underline-offset: 4px;
+    transition:
+      color var(--duration-default) var(--ease-default),
+      text-decoration-color var(--duration-default) var(--ease-default);
+  }
+  [data-text-color="primary"] {
+    text-decoration-color: color-mix(
+      in oklab,
+      var(--_decoration) 25%,
+      transparent
+    );
+  }
+  [data-text-color="coolNeutral"] {
+    --_decoration: var(--palette-text-muted);
+  }
+  /* subtitle-1 text is always muted cool-neutral; the underline keeps the
+     requested color variant */
+  [data-text="subtitle-1"] {
+    color: var(--color-on-surface-cool-neutral-muted);
+    text-decoration-style: solid;
+  }
+  [data-text^="title-"] {
+    text-wrap: balance;
+  }
+  [data-align="center"] {
+    display: inline-block;
+    text-align: center;
+  }
+
+  @media (hover: hover) {
+    [data-link]:hover {
+      text-decoration-color: var(--_decoration);
+    }
+  }
+</style>

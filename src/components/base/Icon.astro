@@ -1,54 +1,31 @@
 ---
-import type { OnSurfaceColorVariant } from "@styles/utils/color";
+import type { OnSurfaceColorVariant } from "@styles/types";
 import { iconMap, type IconMapValue } from "@ui/utils/icon";
 import { assertNever } from "@ui/utils/ts-utils";
 
-type ColorVariantMap = Record<OnSurfaceColorVariant, Array<string>>;
 type IconSize = 1 | 2 | 3;
-
-const colorVariantMap: ColorVariantMap = {
-  coolNeutral: ["stroke-line-coolNeutral--default"],
-  warmNeutral: ["stroke-line-warmNeutral--default"],
-  primary: ["stroke-line-primary--prominent"],
-  secondary: ["stroke-line-secondary--prominent"],
-  tertiary: ["stroke-line-tertiary--prominent"],
-  primaryContrast: ["stroke-line-primaryContrast--default"],
-};
-
-const sizeMap: Record<IconSize, string> = {
-  // todo - match to text sizes
-  1: "size-4",
-  2: "size-5",
-  3: "size-6",
-};
 
 interface Props {
   getIcon: (icons: typeof iconMap) => IconMapValue;
+  /** Strokes with the variant's accent color; otherwise uses currentColor */
   colorVariant?: OnSurfaceColorVariant;
   size?: IconSize;
   display?: "block" | "inline";
 }
 
-const { getIcon, colorVariant, size, display } = Astro.props;
+const { getIcon, colorVariant, size = 2, display } = Astro.props;
 
 const icon = getIcon(iconMap);
-
-const classes = [
-  sizeMap[size ?? 2],
-  display,
-  display === "inline" && "inline align-middle",
-  display === "block" && "block",
-  colorVariant
-    ? (colorVariantMap[colorVariant] ?? "stroke-current")
-    : "stroke-current",
-];
 ---
 
 <svg
   xmlns="http://www.w3.org/2000/svg"
   fill="none"
   viewBox="0 0 24 24"
-  class:list={classes}
+  data-icon
+  data-size={size}
+  data-display={display}
+  data-text-color={colorVariant}
 >
   {
     () => {
@@ -310,3 +287,33 @@ const classes = [
     }
   }
 </svg>
+
+<style>
+  [data-icon] {
+    stroke: currentColor;
+  }
+  [data-icon][data-text-color] {
+    stroke: var(--palette-accent);
+  }
+
+  [data-size="1"] {
+    width: 1rem;
+    height: 1rem;
+  }
+  [data-size="2"] {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  [data-size="3"] {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  [data-display="inline"] {
+    display: inline;
+    vertical-align: middle;
+  }
+  [data-display="block"] {
+    display: block;
+  }
+</style>
