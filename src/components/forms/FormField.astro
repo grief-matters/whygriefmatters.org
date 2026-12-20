@@ -13,23 +13,10 @@ const { field, error, defaultValue } = Astro.props;
 const inputId = `field-${field.name}`;
 const hasError = Boolean(error && error.length > 0);
 
-const baseInputClasses = [
-  "appearance-none",
-  "w-full",
-  "font-serif text-base",
-  "rounded",
-  "bg-contentSurface-neutral--prominent",
-  "text-onSurface-coolNeutral--default",
-  "py-1 px-3",
-  "leading-7",
-  "border",
-  hasError ? "border-red-700" : "border-line-neutral--default",
-];
-
 const defaultString = typeof defaultValue === "string" ? defaultValue : "";
 ---
 
-<div class="flex flex-col gap-1">
+<div class="field">
   {
     field.type !== "checkbox" && (
       <label for={inputId}>
@@ -58,7 +45,8 @@ const defaultString = typeof defaultValue === "string" ? defaultValue : "";
         placeholder={field.placeholder ?? undefined}
         required={field.required}
         value={defaultString}
-        class:list={baseInputClasses}
+        class="input"
+        data-invalid={hasError || undefined}
       />
     )
   }
@@ -72,7 +60,8 @@ const defaultString = typeof defaultValue === "string" ? defaultValue : "";
         placeholder={field.placeholder ?? undefined}
         required={field.required}
         value={defaultString}
-        class:list={baseInputClasses}
+        class="input"
+        data-invalid={hasError || undefined}
       />
     )
   }
@@ -86,7 +75,8 @@ const defaultString = typeof defaultValue === "string" ? defaultValue : "";
         placeholder={field.placeholder ?? undefined}
         required={field.required}
         value={defaultString}
-        class:list={baseInputClasses}
+        class="input"
+        data-invalid={hasError || undefined}
       />
     )
   }
@@ -99,7 +89,8 @@ const defaultString = typeof defaultValue === "string" ? defaultValue : "";
         placeholder={field.placeholder ?? undefined}
         required={field.required}
         rows={5}
-        class:list={baseInputClasses}
+        class="input"
+        data-invalid={hasError || undefined}
         set:text={defaultString}
       />
     )
@@ -111,7 +102,8 @@ const defaultString = typeof defaultValue === "string" ? defaultValue : "";
         id={inputId}
         name={field.name}
         required={field.required}
-        class:list={baseInputClasses}
+        class="input"
+        data-invalid={hasError || undefined}
       >
         {!field.required && <option value="">Select an option</option>}
         {field.inputOptions?.map((option) => (
@@ -125,9 +117,9 @@ const defaultString = typeof defaultValue === "string" ? defaultValue : "";
 
   {
     field.type === "radio" && (
-      <div class="flex flex-col gap-2">
+      <div class="options">
         {field.inputOptions?.map((option, index) => (
-          <label class="flex items-center gap-2 cursor-pointer">
+          <label class="option">
             <input
               type="radio"
               name={field.name}
@@ -144,16 +136,16 @@ const defaultString = typeof defaultValue === "string" ? defaultValue : "";
 
   {
     field.type === "checkbox" && (
-      <label class="flex items-start gap-2 cursor-pointer">
+      <label class="option checkbox">
         <input
           id={inputId}
           type="checkbox"
           name={field.name}
           required={field.required}
           checked={defaultString === "on" || defaultString === "true"}
-          class="mt-1.5"
+          class="checkbox-input"
         />
-        <span class="flex flex-col gap-1">
+        <span class="field">
           <Typography as="span" bold>
             {field.label}
             {field.required ? " *" : ""}
@@ -170,9 +162,59 @@ const defaultString = typeof defaultValue === "string" ? defaultValue : "";
 
   {
     hasError && (
-      <p class="text-sm text-red-700 mt-1" role="alert">
+      <p class="error" data-error role="alert">
         {error![0]}
       </p>
     )
   }
 </div>
+
+<style>
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .input {
+    width: 100%;
+    appearance: none;
+    padding: var(--space-1) var(--space-2);
+    font-family: var(--font-serif);
+    font-size: var(--font-size-md);
+    line-height: var(--line-height-body);
+    color: var(--color-on-surface-cool-neutral-default);
+    background-color: var(--color-content-surface-neutral-prominent);
+    border: 1px solid var(--color-line-neutral-default);
+    border-radius: var(--radius-sm);
+  }
+  /*
+   * Invalid fields and error messages are marked with data-invalid /
+   * data-error. There is no error color token yet, so they render in the
+   * default colors (as before; the old red classes never resolved).
+   */
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    cursor: pointer;
+  }
+  .checkbox {
+    align-items: flex-start;
+  }
+  .checkbox-input {
+    margin-top: var(--space-1);
+  }
+
+  .error {
+    margin-top: var(--space-1);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-sm);
+  }
+</style>
