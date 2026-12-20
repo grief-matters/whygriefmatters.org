@@ -81,3 +81,145 @@
   --token-color-brand-sky-blue: #4687db;
   --token-color-cornflower-yellow: #fcefa4;
 }
+
+/*
+ * Semantic tokens — what components should reference.
+ * Primitive (--token-*) values should only be referenced from here.
+ */
+:root {
+  /* ---------- Color ---------- */
+  --color-white: var(--token-color-white);
+  --color-black: var(--token-color-black);
+
+  /* Layout surface: page-section backgrounds */
+  --color-layout-surface-neutral-1: var(--token-color-stone-99);
+  --color-layout-surface-neutral-2: var(--token-color-stone-98);
+  --color-layout-surface-neutral-3: var(--token-color-stone-97);
+  --color-layout-surface-neutral-4: var(--token-color-stone-96);
+  --color-layout-surface-primary-1: var(--token-color-blue-97);
+  --color-layout-surface-primary-contrast-1: var(--token-color-blue-25);
+  --color-layout-surface-primary-contrast-2: var(--token-color-blue-30);
+  --color-layout-surface-secondary-1: var(--token-color-pink-97);
+  --color-layout-surface-tertiary-1: var(--token-color-green-98);
+  --color-layout-surface-tertiary-2: var(--token-color-green-95);
+  --color-layout-surface-tertiary-3: var(--token-color-green-90);
+
+  /* Content surface: backgrounds for content grouped within a section */
+  --color-content-surface-neutral-muted: var(--token-color-stone-97);
+  --color-content-surface-neutral-default: var(--token-color-stone-98);
+  --color-content-surface-neutral-prominent: var(--token-color-stone-99);
+  --color-content-surface-primary-muted: var(--token-color-blue-97);
+  --color-content-surface-primary-default: var(--token-color-blue-95);
+  --color-content-surface-primary-prominent: var(--token-color-blue-91);
+  --color-content-surface-primary-contrast-muted: var(--token-color-blue-52);
+  --color-content-surface-primary-contrast-default: var(--token-color-blue-42);
+  --color-content-surface-primary-contrast-prominent: var(
+    --token-color-blue-30
+  );
+  --color-content-surface-secondary-muted: var(--token-color-pink-97);
+  --color-content-surface-secondary-default: var(--token-color-pink-95);
+  --color-content-surface-secondary-prominent: var(--token-color-pink-87);
+  --color-content-surface-tertiary-muted: var(--token-color-green-98);
+  --color-content-surface-tertiary-default: var(--token-color-green-95);
+  --color-content-surface-tertiary-prominent: var(--token-color-green-90);
+  --color-content-surface-donate-muted: var(--token-color-aqua-90);
+  --color-content-surface-donate-default: var(--token-color-aqua-80);
+  --color-content-surface-donate-prominent: var(--token-color-aqua-70);
+
+  /* On surface: text and icon colors */
+  --color-on-surface-cool-neutral-default: var(--token-color-blue-30);
+  --color-on-surface-cool-neutral-muted: var(--token-color-slate-62);
+  --color-on-surface-warm-neutral-default: var(--token-color-brown-46);
+  --color-on-surface-warm-neutral-muted: var(--token-color-brown-58);
+  --color-on-surface-primary-default: var(--token-color-blue-30);
+  --color-on-surface-primary-muted: var(--token-color-blue-55);
+  --color-on-surface-primary-contrast-default: var(--token-color-stone-98);
+  --color-on-surface-primary-contrast-muted: var(--token-color-stone-98);
+  --color-on-surface-secondary-default: var(--token-color-blue-30);
+  --color-on-surface-secondary-muted: var(--token-color-blue-55);
+  --color-on-surface-tertiary-default: var(--token-color-blue-30);
+  --color-on-surface-tertiary-muted: var(--token-color-blue-55);
+
+  /* Lines: borders, dividers, rules */
+  --color-line-primary-muted: var(--token-color-blue-91);
+  --color-line-primary-default: var(--token-color-blue-89);
+  --color-line-primary-prominent: var(--token-color-blue-79);
+  --color-line-primary-contrast-default: var(--token-color-stone-98);
+  --color-line-primary-contrast-muted: var(--token-color-stone-98);
+  --color-line-neutral-muted: var(--token-color-brown-90);
+  --color-line-neutral-default: var(--token-color-brown-80);
+  --color-line-neutral-prominent: var(--token-color-brown-70);
+  --color-line-cool-neutral-muted: var(--token-color-slate-95);
+  --color-line-cool-neutral-default: var(--token-color-slate-88);
+  --color-line-secondary-muted: var(--token-color-pink-92);
+  --color-line-secondary-default: var(--token-color-pink-87);
+  --color-line-secondary-prominent: var(--token-color-pink-80);
+  --color-line-tertiary-muted: var(--token-color-green-90);
+  --color-line-tertiary-default: var(--token-color-green-87);
+  --color-line-tertiary-prominent: var(--token-color-green-79);
+  --color-line-brand-accent: var(--token-color-cornflower-yellow);
+
+  /* ---------- Spacing ---------- */
+  /* The single spacing scale. Maps 1:1 to the `SpaceSetting` prop type. */
+  --space-1: 0.375rem; /* 6px */
+  --space-2: 0.75rem; /* 12px */
+  --space-3: 1rem; /* 16px */
+  --space-4: 1.5rem; /* 24px */
+  --space-5: 2rem; /* 32px */
+  --space-6: 3rem; /* 48px */
+  --space-7: 4rem; /* 64px */
+
+  /* ---------- Typography ---------- */
+  /* https://modernfontstacks.com */
+  /* Transitional */
+  --font-serif: "Charter", "Bitstream Charter", "Sitka Text", "Cambria", serif;
+  /* Humanist */
+  --font-sans-a:
+    "Seravek", "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans",
+    source-sans-pro, sans-serif;
+  /* Classical Humanist */
+  --font-sans-b: Optima, Candara, "Noto Sans", source-sans-pro, sans-serif;
+
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.875rem;
+  --font-size-4xl: 2.25rem;
+
+  --line-height-body: 1.75rem;
+  --line-height-heading: 2rem;
+
+  /* ---------- Shape & depth ---------- */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg:
+    0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+  /* ---------- Motion ---------- */
+  --duration-fast: 200ms;
+  --duration-default: 300ms;
+  --duration-slow: 500ms;
+
+  /* ---------- Layout ---------- */
+  --width-content-narrow: 56rem;
+  --width-content-wide: 72rem;
+
+  /*
+   * Breakpoints (custom properties can't be used in media queries,
+   * so hard-code these values):
+   *   sm  40rem  (640px)
+   *   md  48rem  (768px)
+   *   lg  64rem  (1024px)
+   *   xl  80rem  (1280px)
+   *   2xl 96rem  (1536px)
+   */
+}

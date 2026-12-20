@@ -1,17 +1,20 @@
 import type { ProminenceClassListMap } from "./shared";
 import type { TextProminenceMap } from "./typography";
 
-export type ColorVariant = (typeof colorVariants)[number];
+import type { OnSurfaceColorVariant, SurfaceColorVariant } from "../types";
 
-export type LayoutSurfaceVariantKey = 1 | 2 | 3 | 4;
-export type SurfaceColorVariant = ColorVariant;
-export type OnSurfaceColorVariant =
-  | "coolNeutral"
-  | "warmNeutral"
-  | "primary"
-  | "secondary"
-  | "tertiary"
-  | "primaryContrast";
+export {
+  colorVariants,
+  type ColorVariant,
+  type LayoutSurfaceVariantKey,
+  type OnSurfaceColorVariant,
+  type SurfaceColorVariant,
+} from "../types";
+
+/**
+ * @deprecated Tailwind class maps, removed when Tailwind is removed.
+ * Import types from "@styles/types" instead.
+ */
 
 export const standardVariantsClassMap: Record<
   SurfaceColorVariant,
@@ -79,14 +82,6 @@ export const standardVariantsClassMap: Record<
     prominent: ["bg-contentSurface-primaryContrast--prominent"],
   },
 };
-
-export const colorVariants = [
-  "neutral",
-  "primary",
-  "secondary",
-  "tertiary",
-  "primaryContrast",
-] as const;
 
 export const textColorMap: Record<OnSurfaceColorVariant, TextProminenceMap> = {
   coolNeutral: {

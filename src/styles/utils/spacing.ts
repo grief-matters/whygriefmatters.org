@@ -1,5 +1,11 @@
-export const spaceSettingKeys = [1, 2, 3, 4, 5, 6, 7] as const;
-export type SpaceSetting = (typeof spaceSettingKeys)[number];
+import type { SpaceSetting } from "../types";
+
+export { spaceSettingKeys, type SpaceSetting } from "../types";
+
+/**
+ * @deprecated Tailwind class maps, removed when Tailwind is removed.
+ * Import types from "@styles/types" instead.
+ */
 
 type SpaceSettingClassMap = Record<SpaceSetting, string>;
 /**

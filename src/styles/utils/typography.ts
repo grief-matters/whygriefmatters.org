@@ -1,27 +1,18 @@
-import type { Prominence } from "./shared";
+import type { TextPreset, TextProminence } from "../types";
+
+export { textPresets, type TextPreset, type TextProminence } from "../types";
+
+/**
+ * @deprecated Tailwind class maps, removed when Tailwind is removed.
+ * Import types from "@styles/types" instead.
+ */
 
 interface TextPresetDefinition {
   fontFamily: string;
   fontSize: string;
   fontWeight: string;
 }
-export type TextPreset = (typeof textPresets)[number];
-export type TextProminence = Exclude<Prominence, "prominent">;
 export type TextProminenceMap = Record<TextProminence, string>;
-
-export const textPresets = [
-  "title-1",
-  "title-2",
-  "title-3",
-  "title-4",
-  "title-5",
-  "body-2",
-  "body-small",
-  "body-1",
-  "subtitle-1",
-  "button-1",
-  "button-2",
-] as const;
 
 /**
  * Maps
