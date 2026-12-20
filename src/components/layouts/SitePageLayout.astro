@@ -4,11 +4,26 @@ import Shell from "./Shell.astro";
 ---
 
 <Shell>
-  <header class:list={["border-t-6 md:border-t-12 border-line-brand--accent"]}>
+  <header class="site-header">
     <SiteHeader />
     <slot name="in-header" />
   </header>
-  <main class="grow">
+  <main>
     <slot />
   </main>
 </Shell>
+
+<style>
+  .site-header {
+    border-top: 6px solid var(--color-line-brand-accent);
+  }
+  main {
+    flex-grow: 1;
+  }
+
+  @media (min-width: 48rem) {
+    .site-header {
+      border-top-width: 12px;
+    }
+  }
+</style>

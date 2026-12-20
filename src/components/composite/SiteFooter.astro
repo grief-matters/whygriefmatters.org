@@ -3,8 +3,6 @@ import { getImageUrlBuilder } from "@sanity-integration/sanity-image-builder";
 
 import { getOrganization } from "@content/loaders/organizationLoader";
 
-import { marginBottomMap, gapMap } from "@styles/utils/spacing";
-
 import BrushMarkButton from "@ui/base/BrushMarkButton.astro";
 import Container from "@ui/base/Container.astro";
 import LayoutSurface from "@ui/base/LayoutSurface.astro";
@@ -24,23 +22,18 @@ const logoUrl = org.logos.onDarkMono
 
 <LayoutSurface colorVariant="primaryContrast" as="footer" paddingX={3}>
   <Container size={2}>
-    <div class:list={["py-6", "flex gap-6 justify-between items-center"]}>
-      <a class="block" href="/">
-        <img class:list={["h-18"]} src={logoUrl} alt={`${org.name} logo`} />
+    <div class="top" data-padding-y="4">
+      <a class="logo" href="/">
+        <img src={logoUrl} alt={`${org.name} logo`} />
       </a>
       <div>
         <BrushMarkButton as="a" href="/donate" label="Donate" size={2} />
       </div>
     </div>
     {/* Small print etc */}
-    <div
-      class:list={[
-        "space-y-3 *:pb-8 *:mb-8 divide-y > :not(:last-child) divide-white",
-        "",
-      ]}
-    >
-      <div class="md:grid md:grid-cols-2">
-        <div class:list={[gapMap[2], marginBottomMap[2], "flex flex-col"]}>
+    <div class="sections">
+      <div class="link-columns">
+        <div class="link-column">
           <Typography as="h3" variant="title-4" colorVariant="primaryContrast">
             {"Help Us Help You"}
           </Typography>
@@ -60,7 +53,7 @@ const logoUrl = org.logos.onDarkMono
             label="Share what helped you and why"
           />
         </div>
-        <div class:list={[gapMap[2], marginBottomMap[2], "flex flex-col"]}>
+        <div class="link-column">
           <Link colorVariant="primaryContrast" to="/about" label="About Us" />
           <Link
             colorVariant="primaryContrast"
@@ -102,3 +95,40 @@ const logoUrl = org.logos.onDarkMono
     </div>
   </Container>
 </LayoutSurface>
+
+<style>
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .logo {
+    display: block;
+  }
+  .logo img {
+    height: 4.5rem;
+  }
+
+  .sections > * {
+    margin-bottom: var(--space-5);
+    padding-bottom: var(--space-5);
+  }
+  .sections > :not(:last-child) {
+    border-bottom: 1px solid var(--color-white);
+  }
+
+  .link-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+
+  @media (min-width: 48rem) {
+    .link-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

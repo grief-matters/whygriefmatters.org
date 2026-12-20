@@ -21,8 +21,6 @@ interface ImageProp {
 interface Props {
   image?: ImageProp | null;
   alt?: string;
-  /** @deprecated Tailwind classes; removed when PageHeaderLayout is converted */
-  classList?: Array<string>;
   maxWidth?: number;
   priority?: boolean;
   useFallback?: boolean;
@@ -130,7 +128,6 @@ const hotspotY = `${(sanityImageSource?.image?.hotspot?.y ?? 0.5) * 100}%`;
         loading={props.priority ? "eager" : "lazy"}
         data-aspect={props.aspect ?? "default"}
         data-fit={objectFit}
-        class:list={props.classList}
       />
     </picture>
   )

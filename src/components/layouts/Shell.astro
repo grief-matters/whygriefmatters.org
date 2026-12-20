@@ -12,17 +12,20 @@ import "../../styles/global.css";
     <title>Why Grief Matters</title>
   </head>
 
-  <body
-    class:list={[
-      "min-h-screen",
-      "flex flex-col",
-      "bg-layoutSurface-neutral--1",
-      "text-onSurface-primary--default",
-    ]}
-  >
+  <body>
     {/*Slot for Header and Main */}
     <slot />
     {/* Footer always renders - in all layouts */}
     <SiteFooter />
   </body>
 </html>
+
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--color-layout-surface-neutral-1);
+    color: var(--color-on-surface-primary-default);
+  }
+</style>

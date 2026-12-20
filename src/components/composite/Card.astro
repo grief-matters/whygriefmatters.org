@@ -33,10 +33,10 @@ const colorVariant = variant === "neutral" ? "coolNeutral" : "primary";
   fullHeight={fullHeight}
   as="article"
   variant="featureCard"
-  class="flex flex-col"
+  class="card"
 >
   <SanityImagePrimitive useFallback image={image} />
-  <div class="pt-3 px-5 pb-5 flex-1">
+  <div class="card-body">
     {
       titleHref ? (
         <Link
@@ -55,3 +55,14 @@ const colorVariant = variant === "neutral" ? "coolNeutral" : "primary";
     <slot />
   </div>
 </ContentSurface>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+  }
+  .card-body {
+    flex: 1;
+    padding: var(--space-2) var(--space-3) var(--space-3);
+  }
+</style>
