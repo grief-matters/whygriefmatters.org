@@ -20,12 +20,10 @@ const {
   ...attrs
 } = Astro.props;
 
-const externalLinkAttrs = external
-  ? {
-      rel: "noopener",
-      target: "_blank",
-    }
-  : {};
+// One spread only: Astro adds its scope class once per spread on an element
+const linkAttrs = external
+  ? { ...attrs, rel: "noopener", target: "_blank" }
+  : attrs;
 ---
 
 <a
@@ -34,8 +32,7 @@ const externalLinkAttrs = external
   data-text-color={colorVariant}
   data-align={textAlign === "center" ? "center" : undefined}
   href={to}
-  {...attrs}
-  {...externalLinkAttrs}
+  {...linkAttrs}
 >
   {label ?? <slot />}
 </a>

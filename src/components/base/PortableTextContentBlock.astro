@@ -1,11 +1,9 @@
 ---
-import { clsx } from "clsx";
-import sanitizeHtml, { type AllowedAttribute } from "sanitize-html";
+import sanitizeHtml from "sanitize-html";
 import { toHTML } from "@portabletext/to-html";
 
 import type { PortableText } from "@content/model/portableText";
-import { textColorMap, type OnSurfaceColorVariant } from "@styles/utils/color";
-import { textPresetClassMap, type TextPreset } from "@styles/utils/typography";
+import type { OnSurfaceColorVariant, TextPreset } from "@styles/types";
 
 import Stack from "./Stack.astro";
 
@@ -15,107 +13,83 @@ interface Props {
     | Extract<TextPreset, "body-1" | "body-2" | "body-small">
     | "prominent-first";
   colorVariant?: OnSurfaceColorVariant;
-  textAlign?: "center" | "left"; // Not doing anything specific with left as that's the default in Tailwind
+  textAlign?: "center" | "left";
 }
 
-const props = Astro.props;
+const {
+  portableText,
+  textVariant = "body-1",
+  colorVariant = "primary",
+  textAlign,
+} = Astro.props;
 
-// Whitelists of elements and attributes - right now, all we need is `class` on a few elements, so we'll keep it simple
-// If we need to vary which attributes get stripped on a per element basis, we'll likely need a record-like data structure
-const permittedElements = [
-  "p",
-  "ul",
-  "ol",
-  "strong",
-  "em",
-  "span",
-  "a",
-  "s",
-] as const;
-const defaultPermittedAttributes = ["class"] as const;
-
-const permittedAttributesByElement: Partial<
-  Record<(typeof permittedElements)[number], AllowedAttribute[]>
-> = {
-  // Warning! This needs to be tightly controlled if we ever start pulling user-generated content from the CMS!
-  a: [...defaultPermittedAttributes, "href"],
-};
-
-// "body-2": "font-serif font-normal text-lg",
-// "body-1": "font-serif font-normal text-base",
-
-const classListMap = {
-  block: {
-    normal: clsx([
-      props.textVariant === "prominent-first"
-        ? ["first:text-lg text-base font-serif font-normal"]
-        : textPresetClassMap[props.textVariant ?? "body-1"],
-      textColorMap[props.colorVariant ?? "primary"].default,
-      props.textAlign === "center" && "text-center",
-    ]),
-  },
-  list: {
-    bullet: clsx(["mb-6", "list-disc", "*:mb-3 *:ml-4 *:font-serif"]),
-    number: clsx(["mb-6"]),
-  },
-  listItem: {
-    bullet: clsx(["font-serif text-white"]),
-  },
-  marks: {
-    strong: "font-bold",
-    em: "italic",
-    underline: "underline",
-    "strike-through": "",
-    link: clsx([
-      "underline underline-offset-2 hover:underline-offset-3",
-      "decoration-dotted",
-      "transition-decoration duration-200",
-    ]),
-  },
-} as const;
-
-const htmlString = toHTML(props.portableText, {
+const htmlString = toHTML(portableText, {
   components: {
-    block: {
-      normal: ({ children }) =>
-        `<p class="${classListMap.block.normal}">${children}</p>`,
-    },
-    list: {
-      bullet: ({ children }) =>
-        `<ul class="${classListMap.list.bullet}">${children}</ul>`,
-      number: ({ children }) =>
-        `<ol class="${classListMap.list.number}">${children}</ul>`,
-    },
-    listItem: {
-      bullet: ({ children }) =>
-        `<li class="${classListMap.listItem.bullet}">${children}</li>`,
-    },
     marks: {
-      underline: ({ children }) =>
-        `<span class="${classListMap.marks.underline}">${children}</span>`,
-      em: ({ children }) =>
-        `<em class=${classListMap.marks.em}>${children}</em>`,
-      strong: ({ children }) =>
-        `<strong class=${classListMap.marks.strong}>${children}</strong>`,
-      "strike-through": ({ children }) =>
-        `<s class="${classListMap.marks["strike-through"]}">${children}</s>`,
-      link: ({ children, value }) =>
-        `<a class="${classListMap.marks.link}" href="${value.href}">${children}</a>`,
+      underline: ({ children }) => `<u>${children}</u>`,
+      "strike-through": ({ children }) => `<s>${children}</s>`,
     },
     hardBreak: false,
   },
 });
 
+// Styling comes from this component's <style> via the wrapper, so the HTML
+// needs no classes: the only attribute kept is a link's href.
 const safeHtmlString = sanitizeHtml(htmlString, {
-  allowedAttributes: Object.fromEntries(
-    permittedElements.map((el) => [
-      el,
-      permittedAttributesByElement[el] ?? [...defaultPermittedAttributes],
-    ]),
-  ),
+  // Warning! This needs to be tightly controlled if we ever start pulling user-generated content from the CMS!
+  allowedAttributes: { a: ["href"] },
 });
 ---
 
-<Stack spacing={4}>
+<Stack
+  spacing={4}
+  class="portable-text"
+  data-text={textVariant === "prominent-first" ? "body-1" : textVariant}
+  data-text-color={colorVariant}
+  data-prominent-first={textVariant === "prominent-first" || undefined}
+  data-align={textAlign === "center" ? "center" : undefined}
+>
   <Fragment set:html={safeHtmlString} />
 </Stack>
+
+<style>
+  .portable-text[data-prominent-first] > :global(p:first-child) {
+    font-size: var(--font-size-lg);
+    line-height: var(--line-height-lg);
+  }
+
+  .portable-text[data-align="center"] > :global(p) {
+    text-align: center;
+  }
+
+  /* ---------- Lists ---------- */
+  .portable-text :global(:is(ul, ol)) {
+    margin-bottom: var(--space-4);
+  }
+  .portable-text :global(ul) {
+    list-style: disc;
+  }
+  .portable-text :global(ol) {
+    list-style: decimal;
+  }
+  .portable-text :global(:is(ul, ol) > li) {
+    margin-bottom: var(--space-2);
+    margin-left: var(--space-3);
+  }
+
+  /* ---------- Marks ---------- */
+  .portable-text :global(strong) {
+    font-weight: 700;
+  }
+  .portable-text :global(a) {
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 2px;
+    transition: text-underline-offset var(--duration-fast);
+  }
+  @media (hover: hover) {
+    .portable-text :global(a:hover) {
+      text-underline-offset: 3px;
+    }
+  }
+</style>
