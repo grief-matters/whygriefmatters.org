@@ -9,6 +9,7 @@ export const zLossRelationship = z.object({
   slug: z.string(),
   title: z.string(),
   displayTitle: z.string().nullable(),
+  shortLabel: z.string().nullable(),
   shortDescription: z.string(),
   description: zPortableText.nullable(),
   coverImage: reference("imageAssets").nullable(),

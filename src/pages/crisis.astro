@@ -90,7 +90,7 @@ const resourcesWithAttrs = await Promise.all(
               title="Filter Crisis Resources by Community"
               demographics={demographics.map((d) => ({
                 slug: d.data.slug,
-                title: d.data.title,
+                title: d.data.shortLabel ?? d.data.title,
               }))}
             />
           </Spacer>

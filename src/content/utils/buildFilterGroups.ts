@@ -101,7 +101,7 @@ export function buildFilterGroups({
       }
       options.push({
         value: taxonomyEntry.data.slug,
-        label: taxonomyEntry.data.title,
+        label: taxonomyEntry.data.shortLabel ?? taxonomyEntry.data.title,
       });
     }
     if (options.length === 0) {

@@ -33,7 +33,7 @@ if (item.kind === "navItem") {
         to={buildNavItemHref(resolvedNavItem)}
         label={
           resolvedNavItem.label ??
-          resolvedNavItem.entryPoint?.title ??
+          resolvedNavItem.entryPoint?.label ??
           "(untitled)"
         }
       />

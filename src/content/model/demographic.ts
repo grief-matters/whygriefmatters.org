@@ -6,6 +6,7 @@ export const zDemographic = z.object({
   slug: z.string(),
   title: z.string(),
   displayTitle: z.string().nullable(),
+  shortLabel: z.string().nullable(),
   description: z.string(),
   underserved: z.boolean(),
   imageAsset: reference("imageAssets").nullable(),

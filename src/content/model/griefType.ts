@@ -5,6 +5,7 @@ export const zGriefType = z.object({
   slug: z.string(),
   title: z.string(),
   displayTitle: z.string().nullable(),
+  shortLabel: z.string().nullable(),
   description: z.string(),
   searchAliases: z.array(z.string()).nullable(),
 });

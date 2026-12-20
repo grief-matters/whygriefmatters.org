@@ -20,7 +20,7 @@ const {
 } = Astro.props;
 
 const href = buildNavItemHref(navItem);
-const label = navItem.label ?? navItem.entryPoint?.title ?? "(untitled)";
+const label = navItem.label ?? navItem.entryPoint?.label ?? "(untitled)";
 ---
 
 {
