@@ -61,6 +61,8 @@ export type ResolvedTaxonomyRef = {
   refId: string;
   slug: string;
   title: string;
+  /** Visitor-facing short name: `shortLabel`, falling back to `title`. */
+  label: string;
 };
 
 /**
@@ -79,7 +81,11 @@ export async function resolveTaxonomyRef(
   if (!entry) {
     return null;
   }
-  const data = entry.data as { slug?: string; title?: string };
+  const data = entry.data as {
+    slug?: string;
+    title?: string;
+    shortLabel?: string | null;
+  };
   if (!data.slug || !data.title) {
     return null;
   }
@@ -88,6 +94,7 @@ export async function resolveTaxonomyRef(
     refId: ref.refId,
     slug: data.slug,
     title: data.title,
+    label: data.shortLabel ?? data.title,
   };
 }
 

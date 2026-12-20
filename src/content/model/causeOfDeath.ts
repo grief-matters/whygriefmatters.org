@@ -13,6 +13,7 @@ export const zCauseOfDeath = z.object({
   slug: z.string(),
   title: z.string(),
   displayTitle: z.string().nullable(),
+  shortLabel: z.string().nullable(),
   shortDescription: z.string(),
   description: zPortableText.nullable(),
   causeCategory: z.array(zCauseCategory).nullable(),
