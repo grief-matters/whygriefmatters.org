@@ -10,7 +10,7 @@
  * Fixed or breakpoint-specific column counts belong in the component's
  * scoped styles, not here.
  *
- * .stack spaces its children with margins (like Tailwind's space-y) rather
+ * .stack spaces its children with margins rather
  * than flex gap, so it works in normal block flow. A child's own margin
  * (scoped style or data-margin-bottom) wins over the stack's.
  */

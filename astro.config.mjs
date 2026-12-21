@@ -1,13 +1,9 @@
 import { defineConfig, envField } from "astro/config";
 
 import cloudflare from "@astrojs/cloudflare";
-import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   integrations: [],
-  vite: {
-    plugins: [tailwindcss()],
-  },
   adapter: cloudflare({
     platformProxy: {
       enabled: true,

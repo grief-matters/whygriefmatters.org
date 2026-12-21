@@ -222,12 +222,6 @@ const togglableExtras = coreGroups.length > 0 ? extraGroups : [];
    * (the "palette" for its taxonomy color). Buttons inside inherit them
    * and switch between three prominence levels based on the group's
    * data-filter-group-active and the button's own data-filter-active.
-   *
-   * We deliberately bypass the design-system colorVariant/prominence
-   * class-map ceremony here and consume the underlying CSS custom
-   * properties directly, because the prominence has to swap at runtime
-   * based on DOM state attributes — something Tailwind utility classes
-   * baked at build time can't express.
    */
 
   /* Neutral fallback first so per-taxonomy rules below override on equal

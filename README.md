@@ -108,7 +108,6 @@ The project needs two env files:
 | ---------------------------------------------------------------- | --------------------------------------------------------------------- |
 | [Astro 5](https://astro.build/)                                  | Static site generator with content collections and file-based routing |
 | [TypeScript](https://www.typescriptlang.org/) (strict)           | Type safety across components and content                             |
-| [Tailwind CSS 4](https://tailwindcss.com/)                       | Utility-first styling with custom design tokens                       |
 | [Sanity.io](https://www.sanity.io/)                              | Headless CMS — all resources, categories, and populations             |
 | [Zod](https://zod.dev/)                                          | Runtime validation of CMS data at build time                          |
 | [Clerk](https://clerk.com/)                                      | Authentication                                                        |
@@ -135,98 +134,63 @@ Components are organized into tiers by responsibility:
 | Composite | `/src/components/composite/` | Feature-specific combinations of base components | `Card`, `SiteHeader`, `SiteFooter`                           |
 | Scripted  | `/src/components/scripted/`  | Components with client-side JavaScript           | Main navigation, resource listings controller, `Search`      |
 | Layouts   | `/src/components/layouts/`   | Page structure wrappers                          | `Shell`, `SitePageLayout`, `PageHeaderLayout`                |
-| Utils     | `/src/components/utils/`     | Shared helper functions for components           | Spacing, styles, icon definitions, navigation utilities      |
+| Utils     | `/src/components/utils/`     | Shared helper functions for components           | Icon definitions, social links, navigation utilities         |
 
 A typical page composes these tiers: `Shell` wraps the full page → `SitePageLayout` provides the standard page structure → content is built from base and composite components inside `Container` and `LayoutSurface`.
 
 ### Design Tokens & Styling
 
-Styles live in `/src/styles/`:
+Styling is plain CSS. There is no CSS framework.
 
-- **`tokens.css`** — raw color palette and spacing values
-- **`main.css`** — maps tokens to semantic Tailwind theme variables (e.g., `layoutSurface`, `contentSurface`, `onSurface`, `line`)
+- **Global CSS** (`/src/styles/`) holds the design tokens, a reset, and a few shared classes and `data-*` attribute styles.
+- **Component styles** live in each component's scoped `<style>` block and read the tokens.
+- **Variants and states** (primary/secondary, open/closed, active) are switched with `data-*` attributes, not class names.
 
-The color system uses four semantic layers: `layoutSurface` (page backgrounds), `contentSurface` (cards, panels), `onSurface` (text, icons), and `line` (borders, dividers). See [Theming & Design Tokens](#theming--design-tokens) for the full reference.
+See [Theming & Design Tokens](#theming--design-tokens) for the full reference.
 
 ---
 
 ## Theming & Design Tokens
 
-The visual design system is built in three layers:
+`/src/styles/global.css` imports everything into cascade layers, lowest priority first:
 
-1. **Primitive tokens** (`/src/styles/tokens.css`) — raw color values using `--token-color-{family}-{lightness}` naming (e.g. `--token-color-blue-91`)
-2. **Semantic mapping** (`/src/styles/main.css` via Tailwind 4 `@theme`) — maps primitive tokens to purpose-driven CSS custom properties
-3. **Component API** (`/src/components/utils/styles.ts` + component props) — type-safe TypeScript maps that resolve to Tailwind utility classes
+| File           | Layer     | Contents                                                                     |
+| -------------- | --------- | ---------------------------------------------------------------------------- |
+| `tokens.css`   | (none)    | Primitive colours (`--token-color-*`), semantic colours, space, type, radius |
+| `reset.css`    | `reset`   | Base element reset                                                           |
+| `layouts.css`  | `layouts` | Layout classes: `.stack`, `.cluster`, `.auto-grid`                           |
+| `helpers.css`  | `layouts` | Helpers such as `.visually-hidden`                                           |
+| `palettes.css` | `props`   | `[data-surface]` and `[data-text-color]` palettes                            |
+| `spacing.css`  | `props`   | `[data-padding]`, `[data-margin-bottom]` etc. on the space scale             |
+| `text.css`     | `props`   | `[data-text]` typography presets                                             |
+
+Component `<style>` blocks are unlayered, so they override all of the above.
+
+Prop types shared by components (`ColorVariant`, `SpaceSetting`, `TextPreset`, …) are in `/src/styles/types.ts`.
 
 ### Color System
 
-Colors are organized into four semantic layers. Each layer has **variants** (the color family) and **prominence levels** (the visual weight).
+Primitive tokens are named `--token-color-{family}-{lightness}` (e.g. `--token-color-blue-91`). Components never use them directly. They use the semantic tokens, which come in four groups:
 
-#### Layout Surface
+| Group           | Token pattern                                    | Used for                 |
+| --------------- | ------------------------------------------------ | ------------------------ |
+| Layout surface  | `--color-layout-surface-{variant}-{n}`           | Page section backgrounds |
+| Content surface | `--color-content-surface-{variant}-{prominence}` | Cards, panels, buttons   |
+| On surface      | `--color-on-surface-{variant}-{prominence}`      | Text and icons           |
+| Line            | `--color-line-{variant}-{prominence}`            | Borders and dividers     |
 
-Page section backgrounds. Uses numbered keys for ordering rather than prominence.
+Prominence is `muted`, `default` or `prominent`. Variants include `neutral`, `primary`, `primary-contrast`, `secondary`, `tertiary`, `cool-neutral`, `warm-neutral`, `donate` and `error`; see `tokens.css` for which combinations exist.
 
+`palettes.css` bundles these into palettes. Setting `data-surface="primary"` on an element sets `--palette-surface-*`, `--palette-line-*` and `--palette-text` for it and its children, so a component can style itself once against the palette variables:
+
+```html
+<div data-surface="secondary">…</div>
+<a data-text="button-1" data-text-color="primary">…</a>
 ```
-bg-layoutSurface-{variant}--{number}
-```
-
-Available: `neutral` (1–4), `primary` (1), `primaryContrast` (1–2), `secondary` (1), `tertiary` (1–3)
-
-#### Content Surface
-
-Card, panel, and interactive element backgrounds.
-
-```
-bg-contentSurface-{variant}--{prominence}
-```
-
-| Variant           | Prominence levels               |
-| ----------------- | ------------------------------- |
-| `neutral`         | `muted`, `default`, `prominent` |
-| `primary`         | `muted`, `default`, `prominent` |
-| `primaryContrast` | `muted`, `default`, `prominent` |
-| `secondary`       | `muted`, `default`, `prominent` |
-| `tertiary`        | `muted`, `default`, `prominent` |
-| `donate`          | `muted`, `default`, `prominent` |
-
-#### On Surface
-
-Text and icon colors.
-
-```
-text-onSurface-{variant}--{prominence}
-```
-
-| Variant           | Prominence levels  |
-| ----------------- | ------------------ |
-| `coolNeutral`     | `default`, `muted` |
-| `warmNeutral`     | `default`, `muted` |
-| `primary`         | `default`, `muted` |
-| `primaryContrast` | `default`, `muted` |
-| `secondary`       | `default`, `muted` |
-| `tertiary`        | `default`, `muted` |
-
-#### Line
-
-Borders and dividers.
-
-```
-border-line-{variant}--{prominence}
-```
-
-| Variant           | Prominence levels               |
-| ----------------- | ------------------------------- |
-| `neutral`         | `muted`, `default`, `prominent` |
-| `coolNeutral`     | `muted`, `default`              |
-| `primary`         | `muted`, `default`, `prominent` |
-| `primaryContrast` | `default`, `muted`              |
-| `secondary`       | `muted`, `default`, `prominent` |
-| `tertiary`        | `muted`, `default`, `prominent` |
-| `brand`           | `accent`                        |
 
 ### Text Presets
 
-Text presets are defined in `/src/components/utils/styles.ts` and consumed via the `Typography` component. Each preset specifies a font family, size, and weight.
+Set with `data-text="{preset}"` (usually via the `Typography` component). Add `data-prominence="muted"` for muted text.
 
 | Preset       | Font   | Size | Weight |
 | ------------ | ------ | ---- | ------ |
@@ -235,36 +199,36 @@ Text presets are defined in `/src/components/utils/styles.ts` and consumed via t
 | `title-3`    | serif  | 2xl  | bold   |
 | `title-4`    | serif  | xl   | bold   |
 | `title-5`    | serif  | lg   | bold   |
-| `body-1`     | serif  | base | normal |
+| `body-1`     | serif  | md   | normal |
 | `body-2`     | serif  | lg   | normal |
 | `body-small` | serif  | sm   | normal |
 | `subtitle-1` | sans-b | sm   | normal |
-| `button-1`   | sans-a | base | bold   |
-| `button-2`   | serif  | base | bold   |
+| `button-1`   | sans-a | md   | bold   |
+| `button-2`   | serif  | md   | bold   |
 
 ### Fonts
 
-Three font families are defined in `main.css` via `@theme` (sourced from [Modern Font Stacks](https://modernfontstacks.com)):
+Three font stacks are defined in `tokens.css` (from [Modern Font Stacks](https://modernfontstacks.com)):
 
-| Token         | Primary font             | Category           |
-| ------------- | ------------------------ | ------------------ |
-| `font-serif`  | Charter                  | Transitional       |
-| `font-sans-a` | Seravek / Gill Sans Nova | Humanist           |
-| `font-sans-b` | Optima / Candara         | Classical Humanist |
+| Token           | Primary font             | Category           |
+| --------------- | ------------------------ | ------------------ |
+| `--font-serif`  | Charter                  | Transitional       |
+| `--font-sans-a` | Seravek / Gill Sans Nova | Humanist           |
+| `--font-sans-b` | Optima / Candara         | Classical Humanist |
 
 ### Spacing Scale
 
-A 1–7 semantic spacing scale is defined in `/src/components/utils/spacing.ts`. Components accept a `SpaceSetting` (1–7) rather than raw Tailwind values, keeping spacing consistent.
+All spacing uses a 1–7 scale (`--space-1` … `--space-7` in `tokens.css`). Components accept a `SpaceSetting` (1–7), which becomes a `data-*` attribute styled by `spacing.css`.
 
-| Level | Tailwind value | rem   |
-| ----- | -------------- | ----- |
-| 1     | `1.5`          | 0.375 |
-| 2     | `3`            | 0.75  |
-| 3     | `4`            | 1     |
-| 4     | `6`            | 1.5   |
-| 5     | `8`            | 2     |
-| 6     | `12`           | 3     |
-| 7     | `16`           | 4     |
+| Level | rem   | px  |
+| ----- | ----- | --- |
+| 1     | 0.375 | 6   |
+| 2     | 0.75  | 12  |
+| 3     | 1     | 16  |
+| 4     | 1.5   | 24  |
+| 5     | 2     | 32  |
+| 6     | 3     | 48  |
+| 7     | 4     | 64  |
 
 ---
 
@@ -311,7 +275,7 @@ For internet resources that follow the standard shape, use `getBasicInternetReso
 │   │   ├── composite/      # Feature: Card, SiteHeader, SiteFooter
 │   │   ├── scripted/       # Client JS: navigation, search, resource listings
 │   │   ├── layouts/        # Shell, SitePageLayout, PageHeaderLayout
-│   │   └── utils/          # Shared helpers (spacing, icons, styles)
+│   │   └── utils/          # Shared helpers (icons, socials, navigation)
 │   ├── content/
 │   │   ├── loaders/        # Sanity query loaders
 │   │   ├── model/          # Zod schemas & TypeScript types
@@ -320,7 +284,7 @@ For internet resources that follow the standard shape, use `getBasicInternetReso
 │   ├── integrations/
 │   │   └── sanity/         # Sanity client setup
 │   ├── pages/              # Astro file-based routes
-│   ├── styles/             # Global CSS & design tokens
+│   ├── styles/             # Global CSS, design tokens, style prop types
 │   └── types/              # Shared TypeScript types
 ├── astro.config.mjs
 ├── tsconfig.json           # Path aliases: @ui/*, @content/*, @sanity-integration/*
