@@ -125,6 +125,7 @@
   --color-content-surface-donate-muted: var(--token-color-aqua-90);
   --color-content-surface-donate-default: var(--token-color-aqua-80);
   --color-content-surface-donate-prominent: var(--token-color-aqua-70);
+  --color-content-surface-error: var(--token-color-pink-92);
 
   /* On surface: text and icon colors */
   --color-on-surface-cool-neutral-default: var(--token-color-blue-30);
@@ -139,6 +140,7 @@
   --color-on-surface-secondary-muted: var(--token-color-blue-55);
   --color-on-surface-tertiary-default: var(--token-color-blue-30);
   --color-on-surface-tertiary-muted: var(--token-color-blue-55);
+  --color-on-surface-error: var(--token-color-pink-30);
 
   /* Lines: borders, dividers, rules */
   --color-line-primary-muted: var(--token-color-blue-91);
@@ -158,6 +160,7 @@
   --color-line-tertiary-default: var(--token-color-green-87);
   --color-line-tertiary-prominent: var(--token-color-green-79);
   --color-line-brand-accent: var(--token-color-cornflower-yellow);
+  --color-line-error: var(--token-color-pink-30);
 
   /* ---------- Spacing ---------- */
   /* The single spacing scale. Maps 1:1 to the `SpaceSetting` prop type. */

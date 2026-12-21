@@ -188,11 +188,9 @@ const defaultString = typeof defaultValue === "string" ? defaultValue : "";
     border: 1px solid var(--color-line-neutral-default);
     border-radius: var(--radius-sm);
   }
-  /*
-   * Invalid fields and error messages are marked with data-invalid /
-   * data-error. There is no error color token yet, so they render in the
-   * default colors (as before; the old red classes never resolved).
-   */
+  .input[data-invalid] {
+    border-color: var(--color-line-error);
+  }
 
   .options {
     display: flex;
@@ -214,7 +212,11 @@ const defaultString = typeof defaultValue === "string" ? defaultValue : "";
 
   .error {
     margin-top: var(--space-1);
+    padding: var(--space-1) var(--space-2);
     font-size: var(--font-size-sm);
     line-height: var(--line-height-sm);
+    color: var(--color-on-surface-error);
+    background-color: var(--color-content-surface-error);
+    border-radius: var(--radius-sm);
   }
 </style>
