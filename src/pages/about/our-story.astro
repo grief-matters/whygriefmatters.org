@@ -42,7 +42,7 @@ const ourStoryData = ourStoryContentGroup[0].data;
     <Button as="a" colorVariant="secondary" href={`/about`} inline>
       <Typography>
         {"Back to "}
-        <strong class="text-bold">
+        <strong>
           {"About Us"}
         </strong>
       </Typography>
@@ -56,7 +56,7 @@ const ourStoryData = ourStoryContentGroup[0].data;
     <Stack>
       <ContentBlockRenderer contentBlockRef={ourStoryData.contentBlocks[0]} />
     </Stack>
-    <div class="text-center mt-6">
+    <div class="back-link">
       <Link to={`/about`}>
         {"Back to "}
         <strong>{"About Us"}</strong>
@@ -64,3 +64,10 @@ const ourStoryData = ourStoryContentGroup[0].data;
     </div>
   </LayoutSurface>
 </SitePageLayout>
+
+<style>
+  .back-link {
+    margin-top: var(--space-4);
+    text-align: center;
+  }
+</style>

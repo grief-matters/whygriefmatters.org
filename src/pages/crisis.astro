@@ -101,14 +101,10 @@ const resourcesWithAttrs = await Promise.all(
 
   <LayoutSurface as="section" paddingX={2} paddingY={5}>
     <Container>
-      <div data-crisis-list class="flex flex-col gap-6">
+      <div data-crisis-list class="crisis-list">
         {
           resourcesWithAttrs.map(({ entry, attrs }) => (
-            <div
-              data-resource-item
-              {...attrs}
-              class="not-last:border-b border-b-line-coolNeutral--default pb-4"
-            >
+            <div data-resource-item {...attrs} class="crisis-item">
               <InternetResourceListingRenderer entry={entry} />
             </div>
           ))
@@ -140,3 +136,17 @@ const resourcesWithAttrs = await Promise.all(
     });
   });
 </script>
+
+<style>
+  .crisis-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .crisis-item {
+    padding-bottom: var(--space-3);
+  }
+  .crisis-item:not(:last-child) {
+    border-bottom: 1px solid var(--color-line-cool-neutral-default);
+  }
+</style>

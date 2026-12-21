@@ -31,8 +31,8 @@ if (!contentGroupEntry) {
   </Section>
   <LayoutSurface colorVariantKey={2} paddingY={6}>
     <Container size={2}>
-      <div class:list={["md:flex md:justify-evenly"]}>
-        <div class:list={["md:basis-1/3 md:*:text-left"]}>
+      <div class="donate-layout">
+        <div class="donate-content">
           <Stack spacing={3}>
             {
               contentGroupEntry.data.contentBlocks[0] !== undefined && (
@@ -69,3 +69,18 @@ if (!contentGroupEntry) {
 
 <script is:inline type="module" src="https://donorbox.org/widgets.js" async
 ></script>
+
+<style>
+  @media (min-width: 48rem) {
+    .donate-layout {
+      display: flex;
+      justify-content: space-evenly;
+    }
+    .donate-content {
+      flex-basis: calc(100% / 3);
+    }
+    .donate-content > :global(*) {
+      text-align: left;
+    }
+  }
+</style>

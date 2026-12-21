@@ -1,0 +1,119 @@
+---
+import type { CollectionEntry } from "astro:content";
+import kebabCase from "lodash/kebabCase";
+
+import type { SocialVal } from "@content/model/person";
+
+import type { IconKey } from "@ui/utils/icon";
+import { socialConfigMap } from "@ui/utils/socials";
+
+import Icon from "@ui/base/Icon.astro";
+import Link from "@ui/base/Link.astro";
+import PersonAvatar from "@ui/base/PersonAvatar.astro";
+import PortableTextContentBlock from "@ui/base/PortableTextContentBlock.astro";
+import Stack from "@ui/base/Stack.astro";
+import Typography from "@ui/base/Typography.astro";
+
+interface Props {
+  member: CollectionEntry<"people">;
+}
+
+const { member } = Astro.props;
+---
+
+<div class="member" data-padding-bottom="4" data-margin-bottom="4">
+  <div
+    class="member-layout stack"
+    data-gap="2"
+    data-has-avatar={member.data.avatar ? true : undefined}
+  >
+    {
+      member.data.avatar && (
+        <div class="avatar">
+          <PersonAvatar
+            image={member.data.avatar}
+            name={member.data.fullName}
+          />
+        </div>
+      )
+    }
+    <Stack spacing={2}>
+      <div>
+        <Typography as="h3" variant="title-3">
+          {member.data.fullName}
+        </Typography>
+        <Typography variant="subtitle-1">
+          {member.data.role}
+        </Typography>
+      </div>
+      {
+        member.data.shortBio && (
+          <PortableTextContentBlock portableText={member.data.shortBio} />
+        )
+      }
+      {
+        member.data.socials && (
+          <div class="socials">
+            {Object.entries(member.data.socials).map(([key, val]) => {
+              if (!val) {
+                return null;
+              }
+
+              const socialConfig = socialConfigMap[key as SocialVal];
+
+              return (
+                <a class="social" href={socialConfig.hrefFn(val)}>
+                  <Icon
+                    size={3}
+                    getIcon={(icons) => icons[socialConfig.icon as IconKey]}
+                  />
+                  <span class="visually-hidden">{socialConfig.a11yLabel}</span>
+                </a>
+              );
+            })}
+          </div>
+        )
+      }
+      {
+        member.data.personalStory && (
+          <Link
+            to={`/about/${kebabCase(member.data.fullName)}`}
+            label="Read More"
+          />
+        )
+      }
+    </Stack>
+  </div>
+</div>
+
+<style>
+  .member:not(:last-child) {
+    border-bottom: 1px solid var(--color-line-cool-neutral-default);
+  }
+
+  .avatar {
+    display: flex;
+    justify-content: center;
+  }
+
+  .socials {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .social {
+    color: var(--color-on-surface-cool-neutral-muted);
+  }
+
+  @media (min-width: 48rem) {
+    .member-layout {
+      gap: var(--space-4);
+    }
+    .member-layout[data-has-avatar] {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+    }
+    .avatar {
+      display: block;
+    }
+  }
+</style>
