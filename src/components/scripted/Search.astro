@@ -2,14 +2,7 @@
 import Icon from "@ui/base/Icon.astro";
 ---
 
-<a
-  href="/search"
-  class:list={[
-    "w-full basis-40 px-3 py-1 border-line-primary--muted",
-    "cursor-pointer hover:border-line-primary--default transition-colors",
-    "flex items-center gap-1 no-underline",
-  ]}
->
+<a href="/search" class="search-link">
   <Icon
     getIcon={(icons) => icons.magnifyingGlass}
     colorVariant="primary"
@@ -19,3 +12,17 @@ import Icon from "@ui/base/Icon.astro";
     {"Search..."}
   </span>
 </a>
+
+<style>
+  /* The old border-color classes had no border width, so no border shows. */
+  .search-link {
+    display: flex;
+    flex-basis: 10rem;
+    align-items: center;
+    gap: var(--space-1);
+    width: 100%;
+    padding: var(--space-1) var(--space-2);
+    text-decoration: none;
+    cursor: pointer;
+  }
+</style>

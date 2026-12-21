@@ -1,6 +1,7 @@
 ---
 import ContentSurface from "@ui/base/ContentSurface.astro";
 import FilterButton from "@ui/base/FilterButton.astro";
+import SmallButton from "@ui/base/SmallButton.astro";
 import Stack from "@ui/base/Stack.astro";
 import Typography from "@ui/base/Typography.astro";
 
@@ -10,45 +11,27 @@ type Props = {
 };
 
 const { title, demographics } = Astro.props;
-
-const clearButtonClasses = [
-  "bg-contentSurface-neutral--default hover:bg-contentSurface-neutral--prominent",
-  "border border-line-neutral--default",
-  "hover:border-line-neutral--prominent",
-  "text-sm",
-  "font-sans-b",
-  "block",
-  "px-4",
-  "cursor-pointer",
-  "rounded-sm",
-  "transition-colors duration-300",
-  "text-onSurface-warmNeutral--default",
-];
 ---
 
-<demographic-filter class="block">
+<demographic-filter>
   <ContentSurface as="div" prominence="muted" paddingX={4} paddingY={4}>
     <Stack spacing={4}>
-      <div class="flex items-start justify-between gap-3">
+      <div class="header">
         <Typography
           as="h2"
           variant="title-4"
           colorVariant="warmNeutral"
           set:text={title}
         />
-        <button
-          type="button"
-          data-action="clear-all"
-          class:list={["shrink-0", ...clearButtonClasses]}
-        >
+        <SmallButton data-action="clear-all" class="no-shrink">
           Clear all
-        </button>
+        </SmallButton>
       </div>
 
       <div
         data-filter-group-key="demographics"
         data-filter-group-active="false"
-        class="flex flex-wrap gap-2"
+        class="options"
       >
         {
           demographics.map((d) => (
@@ -66,6 +49,24 @@ const clearButtonClasses = [
 </demographic-filter>
 
 <style>
+  demographic-filter {
+    display: block;
+  }
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  .no-shrink {
+    flex-shrink: 0;
+  }
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
   /*
    * Demographics filter palette — mirrors the demographics group in
    * ResourceListingsOrchestrator so chips on this page read the same as on

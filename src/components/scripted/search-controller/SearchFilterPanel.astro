@@ -6,10 +6,9 @@ import {
   type FilterGroup,
 } from "@content/utils/buildFilterGroups";
 
-import { textColorMap } from "@styles/utils/color";
-
 import ContentSurface from "@ui/base/ContentSurface.astro";
 import FilterButton from "@ui/base/FilterButton.astro";
+import SmallButton from "@ui/base/SmallButton.astro";
 import Spacer from "@ui/base/Spacer.astro";
 import Stack from "@ui/base/Stack.astro";
 import Typography from "@ui/base/Typography.astro";
@@ -26,20 +25,6 @@ const extraGroups = filterGroups.filter((g) => !CORE_FILTER_KEYS.has(g.key));
 
 const primaryGroups = coreGroups.length > 0 ? coreGroups : extraGroups;
 const togglableExtras = coreGroups.length > 0 ? extraGroups : [];
-
-const clearButtonClasses = [
-  "bg-contentSurface-neutral--default hover:bg-contentSurface-neutral--prominent",
-  "border border-line-neutral--default",
-  "hover:border-line-neutral--prominent",
-  "text-sm",
-  "font-sans-b",
-  "block",
-  " px-4",
-  "cursor-pointer",
-  "rounded-sm",
-  "transition-colors duration-300",
-  textColorMap.warmNeutral.default,
-];
 ---
 
 {
@@ -53,7 +38,7 @@ const clearButtonClasses = [
       >
         <ContentSurface prominence="muted" paddingX={4}>
           <Stack spacing={4}>
-            <div class="flex items-center justify-between gap-3 pt-5">
+            <div class="panel-header">
               <Typography
                 as="h2"
                 colorVariant="warmNeutral"
@@ -61,31 +46,23 @@ const clearButtonClasses = [
                 set:text="Filter Options"
               />
               {collapsible && (
-                <button
-                  type="button"
-                  data-action="toggle-panel"
-                  class:list={["shrink-0 text-sm", ...clearButtonClasses]}
-                >
+                <SmallButton data-action="toggle-panel" class="no-shrink">
                   <span data-panel-toggle-show>Show Options</span>
                   <span data-panel-toggle-hide>Hide Options</span>
-                </button>
+                </SmallButton>
               )}
             </div>
 
             <div data-panel-body>
               <Stack spacing={4}>
-                <div class="flex items-start justify-between gap-3">
+                <div class="intro">
                   <Typography
                     colorVariant="warmNeutral"
                     set:text="We understand that searching for the right resources can be overwhelming. Use the filter buttons to include only the resources relevant to you."
                   />
-                  <button
-                    type="button"
-                    data-action="clear-all"
-                    class:list={["shrink-0 text-sm", ...clearButtonClasses]}
-                  >
+                  <SmallButton data-action="clear-all" class="no-shrink">
                     Clear all
-                  </button>
+                  </SmallButton>
                 </div>
 
                 {primaryGroups.map((group) => {
@@ -96,22 +73,20 @@ const clearButtonClasses = [
                       data-filter-group-key={groupKey}
                       data-filter-group-active="false"
                     >
-                      <div class="flex items-center gap-3">
+                      <div class="group-header">
                         <Typography
                           variant="title-5"
                           colorVariant="warmNeutral"
                           set:text={group.label}
                         />
-                        <button
-                          type="button"
+                        <SmallButton
                           data-action="clear-group"
                           data-filter-group-key={groupKey}
-                          class:list={clearButtonClasses}
                         >
                           Clear
-                        </button>
+                        </SmallButton>
                       </div>
-                      <div class="flex flex-wrap gap-2">
+                      <div class="options">
                         {group.options.map((option) => (
                           <FilterButton
                             label={option.label}
@@ -137,22 +112,20 @@ const clearButtonClasses = [
                               data-filter-group-key={groupKey}
                               data-filter-group-active="false"
                             >
-                              <div class="flex items-center gap-3">
+                              <div class="group-header">
                                 <Typography
                                   variant="title-5"
                                   colorVariant="warmNeutral"
                                   set:text={group.label}
                                 />
-                                <button
-                                  type="button"
+                                <SmallButton
                                   data-action="clear-group"
                                   data-filter-group-key={groupKey}
-                                  class:list={clearButtonClasses}
                                 >
                                   Clear
-                                </button>
+                                </SmallButton>
                               </div>
-                              <div class="flex flex-wrap gap-2">
+                              <div class="options">
                                 {group.options.map((option) => (
                                   <FilterButton
                                     label={option.label}
@@ -167,21 +140,14 @@ const clearButtonClasses = [
                         })}
                       </Stack>
                     </div>
-                    <div class="mb-5">
-                      <button
-                        type="button"
-                        data-action="toggle-extras"
-                        class:list={[
-                          "self-start text-sm",
-                          ...clearButtonClasses,
-                        ]}
-                      >
+                    <div data-margin-bottom="3">
+                      <SmallButton data-action="toggle-extras">
                         <span
                           data-toggle-show
                           set:text={`Show more filter options`}
                         />
                         <span data-toggle-hide>Show fewer filter options</span>
-                      </button>
+                      </SmallButton>
                     </div>
                   </>
                 )}
@@ -195,6 +161,33 @@ const clearButtonClasses = [
 }
 
 <style>
+  .panel-header,
+  .intro,
+  .group-header {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .panel-header {
+    align-items: center;
+    justify-content: space-between;
+    padding-top: var(--space-3);
+  }
+  .intro {
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .group-header {
+    align-items: center;
+  }
+  .no-shrink {
+    flex-shrink: 0;
+  }
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
   [data-filter-panel][data-panel-active="false"] [data-action="clear-all"] {
     display: none;
   }
@@ -240,42 +233,42 @@ const clearButtonClasses = [
   /* Neutral fallback first so per-taxonomy rules below override on equal
      specificity. */
   [data-filter-panel] [data-filter-group-key] {
-    --fb-bg-default: var(--color-contentSurface-neutral--default);
-    --fb-bg-prominent: var(--color-contentSurface-neutral--prominent);
+    --fb-bg-default: var(--color-content-surface-neutral-default);
+    --fb-bg-prominent: var(--color-content-surface-neutral-prominent);
     --fb-bg-muted: transparent;
-    --fb-border-default: var(--color-line-neutral--default);
-    --fb-border-prominent: var(--color-line-neutral--prominent);
-    --fb-border-muted: var(--color-line-neutral--muted);
-    --fb-text: var(--color-onSurface-warmNeutral--default);
+    --fb-border-default: var(--color-line-neutral-default);
+    --fb-border-prominent: var(--color-line-neutral-prominent);
+    --fb-border-muted: var(--color-line-neutral-muted);
+    --fb-text: var(--color-on-surface-warm-neutral-default);
   }
 
   [data-filter-panel] [data-filter-group-key="loss-relationships"] {
-    --fb-bg-default: var(--color-contentSurface-primary--muted);
-    --fb-bg-prominent: var(--color-contentSurface-primary--default);
+    --fb-bg-default: var(--color-content-surface-primary-muted);
+    --fb-bg-prominent: var(--color-content-surface-primary-default);
     --fb-bg-muted: transparent;
-    --fb-border-default: var(--color-line-primary--default);
-    --fb-border-prominent: var(--color-line-primary--prominent);
-    --fb-border-muted: var(--color-line-primary--muted);
-    --fb-text: var(--color-onSurface-primary--default);
+    --fb-border-default: var(--color-line-primary-default);
+    --fb-border-prominent: var(--color-line-primary-prominent);
+    --fb-border-muted: var(--color-line-primary-muted);
+    --fb-text: var(--color-on-surface-primary-default);
   }
 
   [data-filter-panel] [data-filter-group-key="causes-of-death"] {
-    --fb-bg-default: var(--color-contentSurface-secondary--muted);
-    --fb-bg-prominent: var(--color-contentSurface-secondary--default);
+    --fb-bg-default: var(--color-content-surface-secondary-muted);
+    --fb-bg-prominent: var(--color-content-surface-secondary-default);
     --fb-bg-muted: transparent;
-    --fb-border-default: var(--color-line-secondary--default);
-    --fb-border-prominent: var(--color-line-secondary--prominent);
-    --fb-border-muted: var(--color-line-secondary--muted);
+    --fb-border-default: var(--color-line-secondary-default);
+    --fb-border-prominent: var(--color-line-secondary-prominent);
+    --fb-border-muted: var(--color-line-secondary-muted);
     --fb-text: var(--token-color-pink-30);
   }
 
   [data-filter-panel] [data-filter-group-key="themes"] {
-    --fb-bg-default: var(--color-contentSurface-tertiary--muted);
-    --fb-bg-prominent: var(--color-contentSurface-tertiary--default);
+    --fb-bg-default: var(--color-content-surface-tertiary-muted);
+    --fb-bg-prominent: var(--color-content-surface-tertiary-default);
     --fb-bg-muted: transparent;
-    --fb-border-default: var(--color-line-tertiary--default);
-    --fb-border-prominent: var(--color-line-tertiary--prominent);
-    --fb-border-muted: var(--color-line-tertiary--muted);
+    --fb-border-default: var(--color-line-tertiary-default);
+    --fb-border-prominent: var(--color-line-tertiary-prominent);
+    --fb-border-muted: var(--color-line-tertiary-muted);
     --fb-text: var(--token-color-green-30);
   }
 

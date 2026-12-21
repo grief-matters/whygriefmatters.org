@@ -1,6 +1,4 @@
 ---
-import { paddingXSettingMap } from "@styles/utils/spacing";
-
 import type { NavTreeNode } from "@ui/utils/navigation-tree";
 
 import IconTextButton from "@ui/base/IconTextButton.astro";
@@ -43,42 +41,21 @@ const megaPanels = tier1Items.flatMap(({ key, node }) => {
 
 <desktop-nav-controller>
   <LayoutSurface colorVariant="primaryContrast" colorVariantKey={2}>
-    <nav
-      class="flex items-center justify-between gap-1 max-w-6xl mx-auto"
-      data-desktop-nav
-      aria-label="Main navigation"
-    >
+    <nav class="nav-bar" data-desktop-nav aria-label="Main navigation">
       {
         tier1Items.map(({ key, node }) =>
           node.kind === "navItemGroup" ? (
             <button
               type="button"
               data-tier1-btn={key}
-              class:list={[
-                "py-2",
-                paddingXSettingMap[3],
-                "cursor-pointer",
-                "transition duration-300",
-                "font-sans-a font-medium",
-                "text-onSurface-primaryContrast--default",
-                "bg-contentSurface-primaryContrast--prominent hover:bg-contentSurface-primaryContrast--default",
-                "data-active:bg-contentSurface-primary--default data-active:text-onSurface-primary--default",
-              ]}
+              class="nav-item tier1-btn"
               aria-expanded="false"
               aria-haspopup="true"
             >
               {node.label}
             </button>
           ) : (
-            <div
-              class:list={[
-                "py-2",
-                paddingXSettingMap[3],
-                "font-sans-a font-medium",
-                "text-onSurface-primaryContrast--default",
-                "bg-contentSurface-primaryContrast--prominent",
-              ]}
-            >
+            <div class="nav-item">
               <NavTreeLink
                 node={node}
                 variant="button-1"
@@ -95,36 +72,8 @@ const megaPanels = tier1Items.flatMap(({ key, node }) => {
        to the BOTTOM of the nav bar so the nav stays uncovered above it, and the
        blur/scrim fills the remaining viewport below. Clicking the backdrop
        closes it. `--mega-nav-top` is set on open (see openMegaNav). -->
-  <div
-    data-mega-nav
-    class:list={[
-      "group",
-      // Note: `transition` (not `transition-all`) so the `top` change on open
-      // isn't animated — only the blur + scrim fade.
-      "transition duration-300",
-      "fixed inset-x-0 bottom-0 z-40",
-      "overflow-y-auto",
-      // Closed: transparent + non-interactive so the transition has somewhere
-      // to animate from and the invisible overlay doesn't swallow clicks.
-      "pointer-events-none backdrop-blur-none bg-black/0",
-      // Open: blur + scrim fade in.
-      "data-open:pointer-events-auto data-open:backdrop-blur-xs data-open:bg-black/25",
-    ]}
-    style="top: var(--mega-nav-top, 0px);"
-  >
-    <div
-      data-mega-panels
-      class:list={[
-        "shadow-lg",
-        "bg-layoutSurface-neutral--1",
-        // Clip during the height morph (box-shadow is unaffected by overflow).
-        "overflow-hidden",
-        // Fades in/out with the underlay; `height` is animated from JS when
-        // switching between panels of differing heights.
-        "opacity-0 transition-[opacity,height] duration-300 ease-out",
-        "group-data-open:opacity-100",
-      ]}
-    >
+  <div data-mega-nav class="mega-nav" style="top: var(--mega-nav-top, 0px);">
+    <div data-mega-panels class="mega-panels">
       {
         megaPanels.map(({ key, leaves, groups }) => {
           // The leaf column spans the rows the groups occupy across the two
@@ -132,20 +81,9 @@ const megaPanels = tier1Items.flatMap(({ key, node }) => {
           const groupRows = leaves.length
             ? Math.max(1, Math.ceil(groups.length / 2))
             : undefined;
-
           return (
-            <div
-              data-mega-panel={key}
-              hidden
-              class:list={[
-                "max-w-7xl mx-auto px-8 py-6",
-                // Panel content fades independently of the box so it can be
-                // staggered on open and cross-dissolved when switching panels.
-                "opacity-0 transition-opacity duration-200 ease-out",
-                "data-visible:opacity-100",
-              ]}
-            >
-              <header class="flex justify-end mb-4">
+            <div data-mega-panel={key} hidden class="mega-panel">
+              <header class="mega-panel-header">
                 <IconTextButton
                   data-mega-close
                   getIcon={(icons) => icons.xMark}
@@ -153,11 +91,11 @@ const megaPanels = tier1Items.flatMap(({ key, node }) => {
                   iconPosition="end"
                 />
               </header>
-
-              <div class="grid grid-cols-3 lg:grid-cols-4 gap-x-8 gap-y-12 mb-16">
+              <div class="mega-grid">
                 {leaves.length > 0 && (
                   <ul
-                    class="space-y-2"
+                    class="stack"
+                    data-gap="1"
                     style={`grid-column: 1; grid-row: 1 / span ${groupRows};`}
                   >
                     {leaves.map((node) => (
@@ -382,3 +320,109 @@ const megaPanels = tier1Items.flatMap(({ key, node }) => {
 
   customElements.define("desktop-nav-controller", DesktopNavController);
 </script>
+
+<style>
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1);
+    max-width: var(--width-content-wide);
+    margin-inline: auto;
+  }
+
+  .nav-item {
+    padding: var(--space-1) var(--space-3);
+    font-family: var(--font-sans-a);
+    font-weight: 500;
+    color: var(--color-on-surface-primary-contrast-default);
+    background-color: var(--color-content-surface-primary-contrast-prominent);
+  }
+  .tier1-btn {
+    cursor: pointer;
+    transition-property: color, background-color;
+    transition-duration: var(--duration-default);
+    transition-timing-function: var(--ease-default);
+  }
+  @media (hover: hover) {
+    .tier1-btn:hover {
+      background-color: var(--color-content-surface-primary-contrast-default);
+    }
+  }
+  /* The open tier-1 button (set by the script). */
+  .tier1-btn[data-active] {
+    color: var(--color-on-surface-primary-default);
+    background-color: var(--color-content-surface-primary-default);
+  }
+
+  /*
+   * Overlay states, set by the script:
+   *   (closed)    transparent and click-through, so it can fade in
+   *   data-open   blurred scrim that closes the menu when clicked
+   * `top` is not transitioned, so only the blur and scrim fade.
+   */
+  .mega-nav {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 40;
+    overflow-y: auto;
+    pointer-events: none;
+    background-color: transparent;
+    transition-property: background-color, backdrop-filter;
+    transition-duration: var(--duration-default);
+    transition-timing-function: var(--ease-default);
+  }
+  .mega-nav[data-open] {
+    pointer-events: auto;
+    background-color: rgb(0 0 0 / 0.25);
+    backdrop-filter: blur(4px);
+  }
+
+  /*
+   * The panel box fades with the overlay. Its height is animated from the
+   * script when switching between panels; overflow clips during the morph.
+   */
+  .mega-panels {
+    overflow: hidden;
+    background-color: var(--color-layout-surface-neutral-1);
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    transition-property: opacity, height;
+    transition-duration: var(--duration-default);
+    transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+  .mega-nav[data-open] .mega-panels {
+    opacity: 1;
+  }
+
+  /* Panel content fades on its own (data-visible), so it can trail the box. */
+  .mega-panel {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: var(--space-4) var(--space-5);
+    opacity: 0;
+    transition: opacity var(--duration-fast) cubic-bezier(0, 0, 0.2, 1);
+  }
+  .mega-panel[data-visible] {
+    opacity: 1;
+  }
+
+  .mega-panel-header {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: var(--space-3);
+  }
+
+  .mega-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-5);
+    margin-bottom: var(--space-7);
+  }
+  @media (min-width: 64rem) {
+    .mega-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

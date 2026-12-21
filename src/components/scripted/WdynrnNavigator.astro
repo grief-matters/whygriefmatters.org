@@ -7,32 +7,14 @@ import Typography from "@ui/base/Typography.astro";
 const entries = await getCollection("wdynrnEntries");
 ---
 
-<wdynrn-navigator class="block max-w-full">
-  <form data-wdynrn-form class="flex flex-row items-center gap-4 flex-wrap">
+<wdynrn-navigator>
+  <form data-wdynrn-form class="form">
     <label for="wdynrn-select">
-      <Typography
-        bold
-        as="span"
-        colorVariant="primaryContrast"
-        class="font-serif"
-      >
+      <Typography bold as="span" colorVariant="primaryContrast">
         What do you need right now?
       </Typography>
     </label>
-    <select
-      id="wdynrn-select"
-      data-wdynrn-select
-      class:list={[
-        "appearance-none",
-        "grow",
-        "font-serif text-base",
-        "rounded",
-        "bg-contentSurface-neutral--prominent",
-        "text-onSurface-coolNeutral--default",
-        "py-0.5 px-3",
-        "leading-7",
-      ]}
-    >
+    <select id="wdynrn-select" data-wdynrn-select class="select">
       <option disabled selected value="">Select an option</option>
       {
         entries.map((entry) => (
@@ -43,11 +25,35 @@ const entries = await getCollection("wdynrnEntries");
     </select>
     <Button as="button" type="submit" colorVariant="secondary">
       <Typography>
-        <strong class="text-bold font-serif">Show Me</strong>
+        <strong>Show Me</strong>
       </Typography>
     </Button>
   </form>
 </wdynrn-navigator>
+
+<style>
+  wdynrn-navigator {
+    display: block;
+    max-width: 100%;
+  }
+  .form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .select {
+    flex-grow: 1;
+    appearance: none;
+    padding: var(--space-1) var(--space-2);
+    font-family: var(--font-serif);
+    font-size: var(--font-size-md);
+    line-height: var(--line-height-body);
+    color: var(--color-on-surface-cool-neutral-default);
+    background-color: var(--color-content-surface-neutral-prominent);
+    border-radius: var(--radius-sm);
+  }
+</style>
 
 <script>
   class WdynrnNavigator extends HTMLElement {

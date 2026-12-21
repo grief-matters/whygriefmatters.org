@@ -28,13 +28,8 @@ const fallbackIndex = Math.floor(Math.random() * endorsements.length);
   role="region"
   aria-roledescription="carousel"
   aria-label="Expert endorsements"
-  class="block"
 >
-  <div
-    data-slides
-    aria-live="off"
-    class="relative transition-[height] duration-500 ease-in-out"
-  >
+  <div data-slides aria-live="off" class="slides">
     {
       endorsements.map((entry, i) => (
         <figure
@@ -44,26 +39,15 @@ const fallbackIndex = Math.floor(Math.random() * endorsements.length);
           data-endorsement
           data-index={i}
           inert={i !== fallbackIndex ? true : undefined}
-          class:list={[
-            "transition-opacity duration-500 ease-in-out",
-            i === fallbackIndex
-              ? "relative opacity-100"
-              : "absolute inset-0 opacity-0 invisible",
-          ]}
+          data-state={i === fallbackIndex ? "active" : "inactive"}
+          class="slide"
         >
-          <blockquote class:list={["mb-3"]}>
-            <Typography
-              italic
-              variant="body-2"
-              class:list={[
-                `before:content-(--open-quote) after:content-(--close-quote)`,
-                "md:mb-5",
-              ]}
-            >
+          <blockquote class="quote">
+            <Typography italic variant="body-2" class="quote-text">
               {entry.data.excerpt}
             </Typography>
           </blockquote>
-          <figcaption class:list={["text-right"]}>
+          <figcaption class="caption">
             <Typography as="p" variant="body-1" bold>
               {getEndorser(entry.data.endorser.id)?.fullName}
             </Typography>
@@ -75,15 +59,13 @@ const fallbackIndex = Math.floor(Math.random() * endorsements.length);
       ))
     }
   </div>
-  <div
-    class="flex gap-3 flex-col-reverse md:flex-row md:items-center md:justify-between"
-  >
-    <div class="flex gap-2">
+  <div class="footer">
+    <div class="controls">
       <button
         data-rotation-toggle
         type="button"
         aria-label="Stop auto-rotation"
-        class="inline-flex items-center justify-center size-8 rounded-full stroke-2 text-on-surface-coolNeutral--default hover:bg-surface-coolNeutral--hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface-coolNeutral--default"
+        class="control"
       >
         <Icon getIcon={(i) => i.pause} size={2} />
       </button>
@@ -91,16 +73,11 @@ const fallbackIndex = Math.floor(Math.random() * endorsements.length);
         data-prev
         type="button"
         aria-label="Previous slide"
-        class="inline-flex items-center justify-center size-8 rounded-full stroke-2 text-on-surface-coolNeutral--default hover:bg-surface-coolNeutral--hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface-coolNeutral--default"
+        class="control"
       >
         <Icon getIcon={(i) => i.chevronLeft} size={2} />
       </button>
-      <button
-        data-next
-        type="button"
-        aria-label="Next slide"
-        class="inline-flex items-center justify-center size-8 rounded-full stroke-2 text-on-surface-coolNeutral--default hover:bg-surface-coolNeutral--hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface-coolNeutral--default"
-      >
+      <button data-next type="button" aria-label="Next slide" class="control">
         <Icon getIcon={(i) => i.chevronRight} size={2} />
       </button>
     </div>
@@ -136,7 +113,7 @@ const fallbackIndex = Math.floor(Math.random() * endorsements.length);
       // Read the server-rendered active index to avoid an initialization flash
       this.currentIndex = 0;
       this.slides.forEach((slide, i) => {
-        if (slide.classList.contains("relative")) {
+        if (slide.dataset.state === "active") {
           this.currentIndex = i;
         }
       });
@@ -240,15 +217,8 @@ const fallbackIndex = Math.floor(Math.random() * endorsements.length);
       }
     }
 
-    activate(slide: HTMLElement) {
-      slide.classList.remove("absolute", "inset-0", "opacity-0", "invisible");
-      slide.classList.add("relative", "opacity-100");
-      slide.removeAttribute("inert");
-    }
-
     deactivate(slide: HTMLElement) {
-      slide.classList.remove("relative", "opacity-100");
-      slide.classList.add("absolute", "inset-0", "opacity-0", "invisible");
+      slide.dataset.state = "inactive";
       slide.setAttribute("inert", "");
     }
 
@@ -272,15 +242,13 @@ const fallbackIndex = Math.floor(Math.random() * endorsements.length);
         this.slidesContainer.offsetHeight + "px";
 
       // Fade out current
-      current.classList.remove("opacity-100");
-      current.classList.add("opacity-0");
+      current.dataset.state = "leaving";
 
       setTimeout(() => {
         // Swap layout: deactivate current, activate next (but transparent)
         this.deactivate(current);
-        next.classList.remove("absolute", "inset-0", "invisible");
+        next.dataset.state = "entering";
         next.removeAttribute("inert");
-        next.classList.add("relative", "opacity-0");
 
         // Measure the new natural height and transition to it
         const newHeight = next.scrollHeight;
@@ -288,8 +256,7 @@ const fallbackIndex = Math.floor(Math.random() * endorsements.length);
 
         // Next frame: fade in
         requestAnimationFrame(() => {
-          next.classList.remove("opacity-0");
-          next.classList.add("opacity-100");
+          next.dataset.state = "active";
           this.currentIndex = nextIndex;
           this.transitioning = false;
 
@@ -334,3 +301,91 @@ const fallbackIndex = Math.floor(Math.random() * endorsements.length);
   }
   customElements.define("endorsement-carousel", EndorsementCarousel);
 </script>
+
+<style>
+  endorsement-carousel {
+    display: block;
+  }
+
+  .slides {
+    position: relative;
+    transition: height var(--duration-slow) var(--ease-default);
+  }
+
+  /*
+   * Slide states, set by the script:
+   *   active   – shown, in flow
+   *   leaving  – fading out, still in flow
+   *   entering – in flow but transparent, about to fade in
+   *   inactive – out of flow and hidden
+   */
+  .slide {
+    transition: opacity var(--duration-slow) var(--ease-default);
+  }
+  .slide[data-state="active"],
+  .slide[data-state="leaving"],
+  .slide[data-state="entering"] {
+    position: relative;
+  }
+  .slide[data-state="leaving"],
+  .slide[data-state="entering"] {
+    opacity: 0;
+  }
+  .slide[data-state="inactive"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .quote {
+    margin-bottom: var(--space-2);
+  }
+  .quote-text::before {
+    content: var(--open-quote);
+  }
+  .quote-text::after {
+    content: var(--close-quote);
+  }
+  .caption {
+    text-align: right;
+  }
+
+  .footer {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-2);
+  }
+  .controls {
+    display: flex;
+    gap: var(--space-1);
+  }
+  .control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-full);
+    stroke-width: 2;
+  }
+  /*
+   * The old color / hover classes referenced tokens that never existed, so
+   * the buttons inherit their color and have no hover background.
+   */
+  .control:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 48rem) {
+    .quote-text {
+      margin-bottom: var(--space-3);
+    }
+    .footer {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+</style>

@@ -17,6 +17,7 @@ const {
   variant = "body-2",
   colorVariant = "warmNeutral",
   class: className,
+  ...attrs
 } = Astro.props;
 
 const href = buildNavItemHref(navItem);
@@ -24,8 +25,14 @@ const label = navItem.label ?? navItem.entryPoint?.title ?? "(untitled)";
 ---
 
 {
+  /*
+  With a class, the link is wrapped in a span that carries it. The rest of
+  the attributes go on the span too, so the caller's scoped styles reach it.
+*/
+}
+{
   className ? (
-    <span class={className}>
+    <span class={className} {...attrs}>
       <Link
         to={href}
         label={label}

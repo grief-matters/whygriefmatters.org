@@ -14,7 +14,7 @@ interface Props {
   class?: string;
 }
 
-const { node, variant, colorVariant, class: className } = Astro.props;
+const { node, variant, colorVariant, class: className, ...attrs } = Astro.props;
 ---
 
 {
@@ -24,6 +24,7 @@ const { node, variant, colorVariant, class: className } = Astro.props;
       variant={variant}
       colorVariant={colorVariant}
       class={className}
+      {...attrs}
     />
   ) : (
     <StaticNavItem
@@ -31,6 +32,7 @@ const { node, variant, colorVariant, class: className } = Astro.props;
       variant={variant}
       colorVariant={colorVariant}
       class={className}
+      {...attrs}
     />
   )
 }

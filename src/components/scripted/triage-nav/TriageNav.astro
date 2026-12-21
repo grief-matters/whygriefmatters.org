@@ -30,7 +30,7 @@ const items =
 ---
 
 <triage-nav-controller>
-  <div class:list={["bg-contentSurface-secondary--prominent"]}>
+  <div class="bar">
     <Container size={2}>
       <nav data-triage-bar aria-label={label}>
         <Button
@@ -53,32 +53,12 @@ const items =
        set on open. A single column of items — no grid. -->
   <div
     data-triage-desktop
-    class:list={[
-      "hidden md:block",
-      "group",
-      // `transition` (not `transition-all`) so the `top` change on open isn't
-      // animated — only the blur + scrim fade.
-      "transition duration-300",
-      "fixed inset-x-0 bottom-0 z-40",
-      "overflow-y-auto",
-      // Closed: transparent + non-interactive so the invisible overlay doesn't
-      // swallow clicks and the transition has somewhere to animate from.
-      "pointer-events-none backdrop-blur-none bg-black/0",
-      // Open: blur + scrim fade in.
-      "data-open:pointer-events-auto data-open:backdrop-blur-xs data-open:bg-black/25",
-    ]}
+    class="overlay"
     style="top: var(--triage-nav-top, 0px);"
   >
-    <div
-      class:list={[
-        "shadow-lg",
-        "bg-layoutSurface-neutral--1",
-        "opacity-0 transition-opacity duration-300 ease-out",
-        "group-data-open:opacity-100",
-      ]}
-    >
-      <div class="max-w-6xl mx-auto px-6 py-6">
-        <header class="flex justify-end mb-4">
+    <div class="overlay-box">
+      <div class="overlay-content">
+        <header class="overlay-header">
           <IconTextButton
             data-triage-close
             getIcon={(icons) => icons.xMark}
@@ -86,7 +66,7 @@ const items =
             iconPosition="end"
           />
         </header>
-        <ul class="space-y-2 mb-16">
+        <ul class="overlay-list stack" data-gap="1">
           {
             items.map((node) => (
               <li>
@@ -104,18 +84,9 @@ const items =
   </div>
 
   <!-- Mobile overlay: full-screen panel toggled via the `hidden` attribute. -->
-  <nav
-    data-triage-mobile
-    hidden
-    class:list={["md:hidden", "fixed inset-0 z-50"]}
-    aria-label={label}
-  >
-    <div
-      class:list={[
-        "absolute inset-0 bg-layoutSurface-neutral--1 flex flex-col",
-      ]}
-    >
-      <div class="flex justify-end p-4">
+  <nav data-triage-mobile hidden class="mobile" aria-label={label}>
+    <div class="mobile-panel">
+      <div class="mobile-bar">
         <IconTextButton
           data-triage-close
           getIcon={(icons) => icons.xMark}
@@ -123,14 +94,14 @@ const items =
           iconPosition="end"
         />
       </div>
-      <div class="p-12 space-y-4">
+      <div class="mobile-list stack">
         {
           items.map((node) => (
             <NavTreeLink
               node={node}
               variant="title-4"
               colorVariant="primary"
-              class="w-full text-left block"
+              class="nav-row"
             />
           ))
         }
@@ -229,3 +200,92 @@ const items =
     customElements.define("triage-nav-controller", TriageNavController);
   </script>
 </triage-nav-controller>
+
+<style>
+  .bar {
+    background-color: var(--color-content-surface-secondary-prominent);
+  }
+
+  /*
+   * Desktop overlay states, set by the script:
+   *   (closed)    transparent and click-through, so it can fade in
+   *   data-open   blurred scrim that closes the panel when clicked
+   * `top` is not transitioned, so only the blur and scrim fade.
+   */
+  .overlay {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 40;
+    display: none;
+    overflow-y: auto;
+    pointer-events: none;
+    background-color: transparent;
+    transition-property: background-color, backdrop-filter;
+    transition-duration: var(--duration-default);
+    transition-timing-function: var(--ease-default);
+  }
+  .overlay[data-open] {
+    pointer-events: auto;
+    background-color: rgb(0 0 0 / 0.25);
+    backdrop-filter: blur(4px);
+  }
+  .overlay-box {
+    background-color: var(--color-layout-surface-neutral-1);
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    transition: opacity var(--duration-default) cubic-bezier(0, 0, 0.2, 1);
+  }
+  .overlay[data-open] .overlay-box {
+    opacity: 1;
+  }
+  .overlay-content {
+    max-width: var(--width-content-wide);
+    margin-inline: auto;
+    padding: var(--space-4);
+  }
+  .overlay-header {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: var(--space-3);
+  }
+  .overlay-list {
+    margin-bottom: var(--space-7);
+  }
+
+  /* Mobile: full-screen panel. */
+  .mobile {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+  }
+  .mobile-panel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-layout-surface-neutral-1);
+  }
+  .mobile-bar {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--space-3);
+  }
+  .mobile-list {
+    padding: var(--space-6);
+  }
+  .nav-row {
+    display: block;
+    width: 100%;
+    text-align: left;
+  }
+
+  @media (min-width: 48rem) {
+    .overlay {
+      display: block;
+    }
+    .mobile {
+      display: none;
+    }
+  }
+</style>

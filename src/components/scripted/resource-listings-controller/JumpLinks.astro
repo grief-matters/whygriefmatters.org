@@ -3,8 +3,6 @@ import startCase from "lodash/startCase";
 
 import type { InternetResourceCollectionKey } from "@content/collections";
 
-import { textColorMap } from "@styles/utils/color";
-
 import Stack from "@ui/base/Stack.astro";
 import Typography from "@ui/base/Typography.astro";
 import Link from "@ui/base/Link.astro";
@@ -27,24 +25,14 @@ const { resourceTypes } = Astro.props;
     {
       resourceTypes.map((type) => (
         <div>
-          <a
-            data-jump-link={type}
-            class:list={[
-              "font-serif",
-              "underline underline-offset-4 decoration-dotted decoration-onSurface-warmNeutral--default/40 hover:decoration-onSurface-warmNeutral--default",
-              "transition duration-300",
-              textColorMap.warmNeutral.default,
-              "data-filtered:opacity-50",
-            ]}
-            href={`#${type}`}
-          >
+          <a data-jump-link={type} class="jump-link" href={`#${type}`}>
             {startCase(type)}
           </a>
         </div>
       ))
     }
   </Stack>
-  <span class="italic">
+  <span class="back-to-top">
     <Link
       to="#"
       label="Back to Top"
@@ -53,3 +41,33 @@ const { resourceTypes } = Astro.props;
     />
   </span>
 </Stack>
+
+<style>
+  .jump-link {
+    font-family: var(--font-serif);
+    color: var(--color-on-surface-warm-neutral-default);
+    text-decoration: underline dotted;
+    text-decoration-color: color-mix(
+      in oklab,
+      var(--color-on-surface-warm-neutral-default) 40%,
+      transparent
+    );
+    text-underline-offset: 4px;
+    transition-property: color, text-decoration-color, opacity;
+    transition-duration: var(--duration-default);
+    transition-timing-function: var(--ease-default);
+  }
+  @media (hover: hover) {
+    .jump-link:hover {
+      text-decoration-color: var(--color-on-surface-warm-neutral-default);
+    }
+  }
+  /* Set by the orchestrator when that resource type is filtered out. */
+  .jump-link[data-filtered] {
+    opacity: 0.5;
+  }
+
+  .back-to-top {
+    font-style: italic;
+  }
+</style>

@@ -14,14 +14,8 @@ const {
 ---
 
 <resource-search-controller>
-  <div class="space-y-6">
-    <div
-      class:list={[
-        "w-2xl mx-auto px-4 py-3 border rounded-full border-line-primary--muted",
-        "focus-within:border-line-primary--default transition-colors",
-        "flex items-center gap-2 bg-contentSurface-neutral--default",
-      ]}
-    >
+  <div class="stack" data-gap="4">
+    <div class="search-box">
       <Icon
         getIcon={(icons) => icons.magnifyingGlass}
         colorVariant="primary"
@@ -33,18 +27,13 @@ const {
         autocomplete="off"
         placeholder="Search resources..."
         aria-label="Search resources"
-        class:list={[
-          "flex-1 min-w-0 bg-transparent",
-          "font-serif text-onSurface-coolNeutral--default",
-          "placeholder:text-onSurface-coolNeutral--muted",
-          "focus:outline-none",
-        ]}
+        class="search-input"
       />
     </div>
 
     <slot name="filter-panel" />
 
-    <div data-state-initial class="text-center py-8">
+    <div data-state-initial class="state-message">
       <slot name="empty-initial">
         <Typography colorVariant="coolNeutral" textAlign="center"
           >{emptyStateMessage}</Typography
@@ -52,33 +41,85 @@ const {
       </slot>
     </div>
 
-    <div data-state-no-results hidden class="text-center py-8">
+    <div data-state-no-results hidden class="state-message">
       <Typography colorVariant="coolNeutral" textAlign="center"
         >{noResultsMessage}</Typography
       >
     </div>
 
-    <div data-search-results-list class="flex flex-col">
+    <div data-search-results-list class="results">
       <slot name="results" />
     </div>
 
-    <div class="flex justify-center">
-      <button
-        type="button"
-        data-search-show-more
-        hidden
-        class:list={[
-          "px-4 py-2 rounded-full border border-line-primary--default",
-          "text-onSurface-primary--default font-sans-b text-sm",
-          "hover:bg-contentSurface-primary--muted cursor-pointer",
-          "transition-colors",
-        ]}
-      >
+    <div class="show-more-row">
+      <button type="button" data-search-show-more hidden class="show-more">
         Show more results
       </button>
     </div>
   </div>
 </resource-search-controller>
+
+<style>
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    width: 42rem;
+    margin-inline: auto;
+    padding: var(--space-2) var(--space-3);
+    background-color: var(--color-content-surface-neutral-default);
+    border: 1px solid var(--color-line-primary-muted);
+    border-radius: var(--radius-full);
+    transition: border-color var(--duration-fast) var(--ease-default);
+  }
+  .search-box:focus-within {
+    border-color: var(--color-line-primary-default);
+  }
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-serif);
+    color: var(--color-on-surface-cool-neutral-default);
+    background-color: transparent;
+  }
+  .search-input::placeholder {
+    color: var(--color-on-surface-cool-neutral-muted);
+  }
+  .search-input:focus {
+    outline-style: none;
+  }
+
+  .state-message {
+    padding-block: var(--space-5);
+    text-align: center;
+  }
+
+  .results {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .show-more-row {
+    display: flex;
+    justify-content: center;
+  }
+  .show-more {
+    padding: var(--space-1) var(--space-3);
+    font-family: var(--font-sans-b);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-sm);
+    color: var(--color-on-surface-primary-default);
+    border: 1px solid var(--color-line-primary-default);
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-default);
+  }
+  @media (hover: hover) {
+    .show-more:hover {
+      background-color: var(--color-content-surface-primary-muted);
+    }
+  }
+</style>
 
 <script>
   import debounce from "lodash/debounce";
