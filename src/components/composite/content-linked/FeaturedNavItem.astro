@@ -13,7 +13,7 @@ interface Props {
 const { navItem, fullHeight } = Astro.props;
 
 const href = buildNavItemHref(navItem);
-const title = navItem.label ?? navItem.entryPoint?.title ?? "(untitled)";
+const title = navItem.label ?? navItem.entryPoint?.label ?? "(untitled)";
 
 const image = navItem.entryPoint
   ? await resolveTaxonomyImage({

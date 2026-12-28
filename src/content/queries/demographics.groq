@@ -3,6 +3,7 @@
   "slug": slug.current,
   "title": name,
   displayTitle,
+  shortLabel,
   description,
   "underserved": coalesce(underserved, false),
   "imageAsset": imageRef->._id,
