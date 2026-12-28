@@ -40,12 +40,14 @@ const heroImgUrl = getImageUrlBuilder(heroImageAsset.data.image).url();
 const logoUrl = org.logos.onDark
   ? getImageUrlBuilder(org.logos.onDark).url()
   : null;
-
-const bgVar = `url(${heroImgUrl})`;
 ---
 
 <SitePageLayout>
-  <div slot="in-header" class="hero">
+  <div
+    slot="in-header"
+    class="hero"
+    style={`--hero-image: url("${heroImgUrl}")`}
+  >
     <h1 class:list={[logoUrl && "visually-hidden"]}>{org.name}</h1>
     <div class="brand">
       <div>
@@ -84,7 +86,7 @@ const bgVar = `url(${heroImgUrl})`;
   }
 </SitePageLayout>
 
-<style define:vars={{ bgVar }}>
+<style>
   .hero {
     display: flex;
     flex-direction: column;
@@ -92,7 +94,7 @@ const bgVar = `url(${heroImgUrl})`;
     justify-content: center;
     height: 24rem;
     padding-inline: var(--space-3);
-    background-image: var(--bgVar);
+    background-image: var(--hero-image);
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
