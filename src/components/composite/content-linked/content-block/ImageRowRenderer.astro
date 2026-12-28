@@ -18,16 +18,14 @@ const images = await Promise.all(
     return entry?.data ?? null;
   }),
 );
-
-const visibilityClass = ["", "hidden md:block", "hidden lg:block"] as const;
 ---
 
 <Container size={2} paddingX={3}>
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+  <div class="image-row">
     {
-      images.map((image, i) =>
+      images.map((image) =>
         image ? (
-          <div class:list={[visibilityClass[i]]}>
+          <div>
             <SanityImage image={image} useFallback={false} />
           </div>
         ) : null,
@@ -35,3 +33,31 @@ const visibilityClass = ["", "hidden md:block", "hidden lg:block"] as const;
     }
   </div>
 </Container>
+
+<style>
+  /* One image on mobile, two from md, three from lg */
+  .image-row {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .image-row > :nth-child(n + 2) {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .image-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .image-row > :nth-child(2) {
+      display: block;
+    }
+  }
+  @media (min-width: 64rem) {
+    .image-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .image-row > :nth-child(3) {
+      display: block;
+    }
+  }
+</style>

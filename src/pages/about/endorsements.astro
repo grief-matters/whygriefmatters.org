@@ -11,7 +11,7 @@ import Typography from "@ui/base/Typography.astro";
 
 const endorsements = await getCollection("endorsements");
 if (!endorsements) {
-  throw new Error("Could not get [endorsements] in [EndorsementCarousel]");
+  throw new Error("Could not get [endorsements] in [about/endorsements]");
 }
 
 const endorsers = await getEntries(
@@ -50,15 +50,10 @@ function getEndorser(id: string) {
         {"What experts are saying about Why Grief Matters"}
       </Typography>
     </Spacer>
-    <Button
-      as="a"
-      colorVariant="secondary"
-      href={`/about`}
-      class="inline-block"
-    >
+    <Button as="a" colorVariant="secondary" href={`/about`} inline>
       <Typography>
         {"Back to "}
-        <strong class="text-bold">
+        <strong>
           {"About Us"}
         </strong>
       </Typography>
@@ -67,14 +62,12 @@ function getEndorser(id: string) {
   {
     endorsements.map((e) => (
       <Section as="article">
-        <blockquote class:list={["font-serif text-lg italic text-italic mb-4"]}>
-          {e.data.endorsement}
-        </blockquote>
-        <div class:list={["text-right"]}>
+        <blockquote class="endorsement">{e.data.endorsement}</blockquote>
+        <div class="endorser">
           <Typography as="p" variant="body-2" bold>
             {getEndorser(e.data.endorser.id)?.fullName}
           </Typography>
-          <Typography as="p" variant="subtitle-1" class:list={["text-end"]}>
+          <Typography as="p" variant="subtitle-1">
             {getEndorser(e.data.endorser.id)?.role}
           </Typography>
         </div>
@@ -82,3 +75,16 @@ function getEndorser(id: string) {
     ))
   }
 </SitePageLayout>
+
+<style>
+  .endorsement {
+    margin-bottom: var(--space-3);
+    font-family: var(--font-serif);
+    font-size: var(--font-size-lg);
+    font-style: italic;
+    line-height: var(--line-height-lg);
+  }
+  .endorser {
+    text-align: right;
+  }
+</style>

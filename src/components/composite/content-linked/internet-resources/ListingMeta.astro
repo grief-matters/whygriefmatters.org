@@ -1,0 +1,72 @@
+---
+import type { OnSurfaceColorVariant } from "@styles/types";
+import type { IconMapValue } from "@ui/utils/icon";
+import { isLink, type Link } from "@ui/utils/link";
+
+import Icon from "@ui/base/Icon.astro";
+import LinkComp from "@ui/base/Link.astro";
+import Typography from "@ui/base/Typography.astro";
+
+interface Props {
+  icon: { colorVariant: OnSurfaceColorVariant; icon: IconMapValue };
+  /** Shown as "From {source}," */
+  source?: string | Link | null;
+  /** Shown as "By {byline}," instead of the source */
+  byline?: string | null;
+  /** Shown as "last reviewed {lastReviewedDate}" */
+  lastReviewedDate?: string | null;
+  updatedAt?: string;
+}
+
+const { icon, source, byline, lastReviewedDate, updatedAt } = Astro.props;
+---
+
+<div class="stack meta" data-gap="1">
+  {
+    (byline || source != null) && (
+      <div class="cluster" data-gap="1" data-nowrap>
+        <Icon
+          colorVariant={icon.colorVariant}
+          getIcon={() => icon.icon}
+          size={1}
+          display="inline"
+        />
+        {byline ? (
+          <Typography variant="subtitle-1" set:text={`By ${byline},`} />
+        ) : (
+          <Typography variant="subtitle-1">
+            {"From "}
+            {isLink(source) ? (
+              <LinkComp
+                external
+                variant="subtitle-1"
+                to={source.url}
+                label={source.label}
+              />
+            ) : (
+              <span set:text={source} />
+            )}
+            {","}
+          </Typography>
+        )}
+      </div>
+    )
+  }
+  {
+    lastReviewedDate && (
+      <Typography variant="subtitle-1">
+        {"last reviewed "}
+        <time datetime={updatedAt}>{lastReviewedDate}</time>
+      </Typography>
+    )
+  }
+</div>
+
+<style>
+  @media (min-width: 48rem) {
+    .meta {
+      display: flex;
+      gap: var(--space-1);
+    }
+  }
+</style>

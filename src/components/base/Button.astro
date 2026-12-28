@@ -1,8 +1,7 @@
 ---
 import type { Polymorphic } from "astro/types";
 
-import type { SurfaceColorVariant } from "@styles/utils/color";
-import type { TextPreset } from "@styles/utils/typography";
+import type { SurfaceColorVariant, TextPreset } from "@styles/types";
 
 import Typography from "./Typography.astro";
 
@@ -14,6 +13,8 @@ type Props<T extends ButtonTag = "a"> = Polymorphic<{ as: T }> & {
   label?: string;
   styleVariant?: StyleVariant;
   textVariant?: Extract<TextPreset, "button-1" | "button-2">;
+  /** Shrink-wrap the button instead of filling the line */
+  inline?: boolean;
 };
 
 const {
@@ -21,63 +22,18 @@ const {
   colorVariant = "primary",
   styleVariant = "filled",
   textVariant = "button-1",
+  inline,
   label,
   ...attrs
 } = Astro.props;
-
-const baseClasses = [
-  "block",
-  "py-0.5 px-4",
-  "cursor-pointer",
-  "rounded-sm",
-  "transition-colors duration-300",
-];
-
-const variantClassMap: Record<
-  StyleVariant,
-  Record<SurfaceColorVariant | "donate", Array<string>>
-> = {
-  outlined: {
-    neutral: [
-      "bg-contentSurface-neutral--default hover:bg-contentSurface-neutral--prominent",
-      "border border-line-neutral--default",
-    ],
-    primary: [
-      "bg-contentSurface-primary--muted hover:bg-contentSurface-neutral--prominent",
-      "border border-line-primary--default",
-    ],
-    secondary: [
-      "bg-contentSurface-secondary--muted hover:bg-contentSurface-neutral--prominent",
-      "border border-line-secondary--default",
-    ],
-    tertiary: [
-      "bg-contentSurface-tertiary--muted hover:bg-contentSurface-neutral--prominent",
-      "border border-line-tertiary--default",
-    ],
-    primaryContrast: [
-      "bg-contentSurface-primaryContrast--muted",
-      "border-line-primaryContrast--default",
-    ],
-    donate: [
-      "bg-contentSurface-donate--muted hover:bg-contentSurface-donate--default",
-      "border-2 border-onSurface-primary--default",
-    ],
-  },
-  filled: {
-    neutral: ["bg-contentSurface-neutral--muted"],
-    primary: ["bg-contentSurface-primary--prominent"],
-    secondary: ["bg-contentSurface-secondary--prominent"],
-    tertiary: ["bg-contentSurface-tertiary--prominent"],
-    primaryContrast: ["bg-contentSurface-primaryContrast--prominent"],
-    donate: [],
-  },
-};
 
 const hasDefaultSlot = Astro.slots.has("default");
 ---
 
 <Tag
-  class:list={[...baseClasses, variantClassMap[styleVariant][colorVariant]]}
+  data-button={styleVariant}
+  data-surface={colorVariant}
+  data-inline={inline || undefined}
   {...attrs}
 >
   {
@@ -98,3 +54,54 @@ const hasDefaultSlot = Astro.slots.has("default");
     )
   }
 </Tag>
+
+<style>
+  [data-button] {
+    display: block;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color var(--duration-default) var(--ease-default);
+  }
+  [data-inline] {
+    display: inline-block;
+  }
+
+  /* ---------- Filled ---------- */
+  [data-button="filled"] {
+    background-color: var(--palette-surface-prominent);
+  }
+  [data-button="filled"][data-surface="neutral"] {
+    background-color: var(--palette-surface-muted);
+  }
+  [data-button="filled"][data-surface="donate"] {
+    background-color: transparent;
+  }
+
+  /* ---------- Outlined ---------- */
+  [data-button="outlined"] {
+    background-color: var(--palette-surface-muted);
+    border: 1px solid var(--palette-line-default);
+  }
+  [data-button="outlined"][data-surface="neutral"] {
+    background-color: var(--palette-surface-default);
+  }
+  [data-button="outlined"][data-surface="primaryContrast"] {
+    border: none;
+  }
+  [data-button="outlined"][data-surface="donate"] {
+    border: 2px solid var(--color-on-surface-primary-default);
+  }
+
+  @media (hover: hover) {
+    [data-button="outlined"]:hover {
+      background-color: var(--color-content-surface-neutral-prominent);
+    }
+    [data-button="outlined"][data-surface="primaryContrast"]:hover {
+      background-color: var(--palette-surface-muted);
+    }
+    [data-button="outlined"][data-surface="donate"]:hover {
+      background-color: var(--palette-surface-default);
+    }
+  }
+</style>

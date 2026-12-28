@@ -13,14 +13,6 @@ interface Props {
 
 const { navTree } = Astro.props;
 
-const basePanelClasses = [
-  "absolute inset-0 bg-layoutSurface-neutral--1 flex flex-col",
-];
-const transitionClasses = [
-  "translate-x-full transition-transform duration-300 ease-in-out",
-];
-const navContainerClasses = ["p-12 space-y-4"];
-
 /**
  * Path-keyed flat lists for each tier. Keys are dotted paths
  * (e.g. "0", "0.2", "0.2.1") so the controller can drill in any depth.
@@ -92,10 +84,10 @@ const tier4Sections = tier3Sections.flatMap(({ children }) =>
   />
 
   <!-- Mobile overlay -->
-  <nav id="mobile-menu" data-mobile-menu hidden class="fixed inset-0 z-50">
+  <nav id="mobile-menu" data-mobile-menu hidden class="menu">
     <!-- Tier 1 Panel -->
-    <div data-tier1-panel class:list={[...basePanelClasses]}>
-      <div class="flex justify-end p-4">
+    <div data-tier1-panel class="panel">
+      <div class="bar" data-justify="end">
         <IconTextButton
           data-mobile-close
           getIcon={(icons) => icons.xMark}
@@ -103,7 +95,7 @@ const tier4Sections = tier3Sections.flatMap(({ children }) =>
           iconPosition="end"
         />
       </div>
-      <div class:list={navContainerClasses}>
+      <div class="nav-list stack">
         {
           tier1Items.map(({ key, node }) =>
             node.kind === "navItemGroup" ? (
@@ -112,14 +104,14 @@ const tier4Sections = tier3Sections.flatMap(({ children }) =>
                 variant="title-3"
                 data-mobile-tier1-btn={key}
                 label={node.label ?? "(untitled)"}
-                class="w-full text-left"
+                class="nav-row"
               />
             ) : (
               <NavTreeLink
                 node={node}
                 variant="title-3"
                 colorVariant="primary"
-                class="w-full text-left block"
+                class="nav-row"
               />
             ),
           )
@@ -128,11 +120,8 @@ const tier4Sections = tier3Sections.flatMap(({ children }) =>
     </div>
 
     <!-- Tier 2 Panel -->
-    <div
-      data-tier2-panel
-      class:list={[...basePanelClasses, ...transitionClasses]}
-    >
-      <header class="flex justify-between items-center p-4">
+    <div data-tier2-panel class="panel" data-state="closed">
+      <header class="bar">
         <IconTextButton
           getIcon={(icons) => icons.chevronLeft}
           label="Back"
@@ -147,11 +136,7 @@ const tier4Sections = tier3Sections.flatMap(({ children }) =>
       </header>
       {
         tier2Sections.map(({ tier1Key, groupLabel, children }) => (
-          <div
-            data-tier2-section={tier1Key}
-            hidden
-            class:list={navContainerClasses}
-          >
+          <div data-tier2-section={tier1Key} hidden class="nav-list stack">
             <Typography as="h2" variant="title-3" set:text={groupLabel ?? ""} />
             {children.map(({ key, node }) =>
               node.kind === "navItemGroup" ? (
@@ -160,14 +145,14 @@ const tier4Sections = tier3Sections.flatMap(({ children }) =>
                   variant="title-5"
                   data-mobile-tier2-btn={key}
                   label={node.label ?? "(untitled)"}
-                  class="w-full text-left"
+                  class="nav-row"
                 />
               ) : (
                 <NavTreeLink
                   node={node}
                   variant="title-5"
                   colorVariant="primary"
-                  class="w-full text-left block"
+                  class="nav-row"
                 />
               ),
             )}
@@ -176,11 +161,8 @@ const tier4Sections = tier3Sections.flatMap(({ children }) =>
       }
 
       <!-- Tier 3 Panel -->
-      <div
-        data-tier3-panel
-        class:list={[...basePanelClasses, ...transitionClasses]}
-      >
-        <header class="flex justify-between items-center p-4">
+      <div data-tier3-panel class="panel" data-state="closed">
+        <header class="bar">
           <IconTextButton
             getIcon={(icons) => icons.chevronLeft}
             label="Back"
@@ -195,11 +177,7 @@ const tier4Sections = tier3Sections.flatMap(({ children }) =>
         </header>
         {
           tier3Sections.map(({ tier2Key, groupLabel, children }) => (
-            <div
-              data-tier3-section={tier2Key}
-              hidden
-              class:list={navContainerClasses}
-            >
+            <div data-tier3-section={tier2Key} hidden class="nav-list stack">
               <Typography
                 as="h3"
                 variant="title-3"
@@ -212,14 +190,14 @@ const tier4Sections = tier3Sections.flatMap(({ children }) =>
                     variant="title-5"
                     data-mobile-tier3-btn={key}
                     label={node.label ?? "(untitled)"}
-                    class="w-full text-left"
+                    class="nav-row"
                   />
                 ) : (
                   <NavTreeLink
                     node={node}
                     variant="title-5"
                     colorVariant="primary"
-                    class="w-full text-left block"
+                    class="nav-row"
                   />
                 ),
               )}
@@ -228,11 +206,8 @@ const tier4Sections = tier3Sections.flatMap(({ children }) =>
         }
 
         <!-- Tier 4 Panel -->
-        <div
-          data-tier4-panel
-          class:list={[...basePanelClasses, ...transitionClasses]}
-        >
-          <header class="flex justify-between items-center p-4">
+        <div data-tier4-panel class="panel" data-state="closed">
+          <header class="bar">
             <IconTextButton
               getIcon={(icons) => icons.chevronLeft}
               label="Back"
@@ -247,11 +222,7 @@ const tier4Sections = tier3Sections.flatMap(({ children }) =>
           </header>
           {
             tier4Sections.map(({ tier3Key, groupLabel, items }) => (
-              <div
-                data-tier4-section={tier3Key}
-                hidden
-                class:list={navContainerClasses}
-              >
+              <div data-tier4-section={tier3Key} hidden class="nav-list stack">
                 <Typography
                   as="h4"
                   variant="title-3"
@@ -263,7 +234,7 @@ const tier4Sections = tier3Sections.flatMap(({ children }) =>
                       node={node}
                       variant="title-5"
                       colorVariant="primary"
-                      class="w-full text-left block"
+                      class="nav-row"
                     />
                   ) : (
                     <Typography
@@ -350,9 +321,9 @@ const tier4Sections = tier3Sections.flatMap(({ children }) =>
         trigger?.setAttribute("aria-expanded", "false");
         document.body.style.overflow = "";
 
-        tier2Panel?.classList.add("translate-x-full");
-        tier3Panel?.classList.add("translate-x-full");
-        tier4Panel?.classList.add("translate-x-full");
+        tier2Panel?.setAttribute("data-state", "closed");
+        tier3Panel?.setAttribute("data-state", "closed");
+        tier4Panel?.setAttribute("data-state", "closed");
 
         this.querySelectorAll("[data-tier2-section]").forEach((s) => {
           s.hidden = true;
@@ -377,12 +348,12 @@ const tier4Sections = tier3Sections.flatMap(({ children }) =>
         });
 
         const panel = this.querySelector("[data-tier2-panel]");
-        panel?.classList.remove("translate-x-full");
+        panel?.setAttribute("data-state", "open");
       }
 
       hideTier2() {
         const panel = this.querySelector("[data-tier2-panel]");
-        panel?.classList.add("translate-x-full");
+        panel?.setAttribute("data-state", "closed");
         this.selectedTier1Key = null;
       }
 
@@ -394,12 +365,12 @@ const tier4Sections = tier3Sections.flatMap(({ children }) =>
         });
 
         const panel = this.querySelector("[data-tier3-panel]");
-        panel?.classList.remove("translate-x-full");
+        panel?.setAttribute("data-state", "open");
       }
 
       hideTier3() {
         const panel = this.querySelector("[data-tier3-panel]");
-        panel?.classList.add("translate-x-full");
+        panel?.setAttribute("data-state", "closed");
         this.selectedTier2Key = null;
       }
 
@@ -411,12 +382,12 @@ const tier4Sections = tier3Sections.flatMap(({ children }) =>
         });
 
         const panel = this.querySelector("[data-tier4-panel]");
-        panel?.classList.remove("translate-x-full");
+        panel?.setAttribute("data-state", "open");
       }
 
       hideTier4() {
         const panel = this.querySelector("[data-tier4-panel]");
-        panel?.classList.add("translate-x-full");
+        panel?.setAttribute("data-state", "closed");
         this.selectedTier3Key = null;
       }
 
@@ -435,3 +406,49 @@ const tier4Sections = tier3Sections.flatMap(({ children }) =>
     customElements.define("mobile-nav-controller", MobileNavController);
   </script>
 </mobile-nav-controller>
+
+<style>
+  .menu {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+  }
+
+  /*
+   * Each tier is a full-size panel stacked over the previous one. Tiers 2–4
+   * start off-screen to the right (data-state="closed") and slide in when
+   * the script sets data-state="open".
+   */
+  .panel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-layout-surface-neutral-1);
+  }
+  .panel[data-state] {
+    transition: translate var(--duration-default) var(--ease-default);
+  }
+  .panel[data-state="closed"] {
+    translate: 100% 0;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-3);
+  }
+  .bar[data-justify="end"] {
+    justify-content: flex-end;
+  }
+
+  .nav-list {
+    padding: var(--space-6);
+  }
+  .nav-row {
+    display: block;
+    width: 100%;
+    text-align: left;
+  }
+</style>

@@ -1,6 +1,6 @@
 import type { InternetResourceType } from "@content/model/internetResource";
 
-import type { OnSurfaceColorVariant } from "@styles/utils/color";
+import type { OnSurfaceColorVariant } from "@styles/types";
 
 /**
  * Types

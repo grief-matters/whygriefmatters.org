@@ -1,6 +1,6 @@
 ---
-import type { OnSurfaceColorVariant } from "@styles/utils/color";
-import type { TextPreset } from "@styles/utils/typography";
+import type { OnSurfaceColorVariant } from "@styles/types";
+import type { TextPreset } from "@styles/types";
 
 import type { StaticNavItem } from "@content/model/staticNavItem";
 
@@ -18,12 +18,19 @@ const {
   variant = "body-2",
   colorVariant = "warmNeutral",
   class: className,
+  ...attrs
 } = Astro.props;
 ---
 
 {
+  /*
+  With a class, the link is wrapped in a span that carries it. The rest of
+  the attributes go on the span too, so the caller's scoped styles reach it.
+*/
+}
+{
   className ? (
-    <span class={className}>
+    <span class={className} {...attrs}>
       <Link
         to={staticNavItem.url}
         label={staticNavItem.label}

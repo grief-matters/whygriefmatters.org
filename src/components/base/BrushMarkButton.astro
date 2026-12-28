@@ -1,8 +1,7 @@
 ---
 import type { Polymorphic } from "astro/types";
 
-import type { SurfaceColorVariant } from "@styles/utils/color";
-import { textPresetClassMap } from "@styles/utils/typography";
+import type { OnSurfaceColorVariant, SurfaceColorVariant } from "@styles/types";
 
 type BrushMarkButtonTag = "button" | "a";
 type BrushMarkButtonColorVariant = SurfaceColorVariant | "donate";
@@ -22,63 +21,52 @@ const {
   ...attrs
 } = Astro.props;
 
-const variantClassMap: Record<BrushMarkButtonColorVariant, Array<string>> = {
-  primary: [
-    "bg-contentSurface-primary--default hover:bg-contentSurface-primary--prominent",
-    "text-onSurface-primary--default",
-  ],
-  secondary: [
-    "bg-contentSurface-secondary--default hover:bg-contentSurface-secondary--prominent",
-    "text-onSurface-secondary--default",
-  ],
-  tertiary: [
-    "bg-contentSurface-tertiary--default hover:bg-contentSurface-tertiary--prominent",
-    "text-onSurface-tertiary--default",
-  ],
-  neutral: [
-    "bg-contentSurface-neutral--default hover:bg-contentSurface-neutral--prominent",
-    "text-onSurface-warmNeutral--default",
-  ],
-  primaryContrast: [
-    "bg-contentSurface-primaryContrast--default hover:bg-contentSurface-primaryContrast--prominent",
-    "text-onSurface-primaryContrast--default",
-  ],
-  donate: [
-    "bg-contentSurface-donate--default hover:bg-contentSurface-donate--prominent",
-    "text-onSurface-primary--default",
-  ],
-};
-
-const textSizeMap = {
-  1: "text-base",
-  2: "text-lg",
-  3: "text-xl",
-};
+const textColorMap: Record<BrushMarkButtonColorVariant, OnSurfaceColorVariant> =
+  {
+    primary: "primary",
+    secondary: "secondary",
+    tertiary: "tertiary",
+    neutral: "warmNeutral",
+    primaryContrast: "primaryContrast",
+    donate: "primary",
+  };
 ---
 
 <Tag
-  class:list={[
-    "svg-mask",
-    "inline-block",
-    "px-6 pt-2 pb-3",
-    "cursor-pointer",
-    "transition-colors duration-300",
-    textPresetClassMap["button-1"],
-    textSizeMap[size],
-    variantClassMap[colorVariant],
-  ]}
+  data-brush-mark
+  data-surface={colorVariant}
+  data-text="button-1"
+  data-text-color={textColorMap[colorVariant]}
+  data-size={size}
   {...attrs}
 >
   {label}
 </Tag>
 
 <style>
-  .svg-mask {
+  [data-brush-mark] {
+    display: inline-block;
+    padding: var(--space-1) var(--space-4) var(--space-2);
+    cursor: pointer;
+    background-color: var(--palette-surface-default);
     mask-image: url(/masks/brush-mark.svg);
     mask-size: 100% 100%;
-    mask-repeat: "no-repeat";
-    webkit-mask-image: url(/masks/brush-mark.svg);
-    webkit-mask-size: 100% 100%;
-    webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    transition: background-color var(--duration-default) var(--ease-default);
+  }
+
+  [data-size="2"] {
+    font-size: var(--font-size-lg);
+    line-height: var(--line-height-lg);
+  }
+  [data-size="3"] {
+    font-size: var(--font-size-xl);
+    line-height: var(--line-height-xl);
+  }
+
+  @media (hover: hover) {
+    [data-brush-mark]:hover {
+      background-color: var(--palette-surface-prominent);
+    }
   }
 </style>

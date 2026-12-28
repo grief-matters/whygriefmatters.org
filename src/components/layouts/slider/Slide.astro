@@ -1,9 +1,5 @@
 ---
-import {
-  paddingXSettingMap,
-  paddingYSettingMap,
-  type SpaceSetting,
-} from "@styles/utils/spacing";
+import type { SpaceSetting } from "@styles/types";
 
 interface Props {
   paddingX?: SpaceSetting;
@@ -13,13 +9,15 @@ interface Props {
 const { paddingX, paddingY } = Astro.props;
 ---
 
-<div
-  class:list={[
-    "basis-xs shrink-0 grow snap-center max-w-sm",
-    "overflow-hidden",
-    paddingX ? paddingXSettingMap[paddingX] : null,
-    paddingY ? paddingYSettingMap[paddingY] : null,
-  ]}
->
+<div class="slide" data-padding-x={paddingX} data-padding-y={paddingY}>
   <slot />
 </div>
+
+<style>
+  .slide {
+    flex: 1 0 20rem;
+    max-width: 24rem;
+    overflow: hidden;
+    scroll-snap-align: center;
+  }
+</style>

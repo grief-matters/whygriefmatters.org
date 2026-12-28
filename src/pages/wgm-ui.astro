@@ -4,15 +4,16 @@ import { getImageUrlBuilder } from "@sanity-integration/sanity-image-builder";
 
 import { getOrganization } from "@content/loaders/organizationLoader";
 
-import "@styles/main.css";
+import "@styles/global.css";
 import {
   type LayoutSurfaceVariantKey,
   type OnSurfaceColorVariant,
+  type Prominence,
+  type TextPreset,
   colorVariants,
-} from "@styles/utils/color";
-import type { Prominence } from "@styles/utils/shared";
-import { spaceSettingKeys } from "@styles/utils/spacing";
-import { textPresets, textPresetMap } from "@styles/utils/typography";
+  spaceSettingKeys,
+  textPresets,
+} from "@styles/types";
 
 import Shell from "@ui/layouts/Shell.astro";
 import Button from "@ui/base/Button.astro";
@@ -34,8 +35,20 @@ const logoUrl = org.logos.onLight
   ? getImageUrlBuilder(org.logos.onLight).url()
   : null;
 
-const codeClasses =
-  "outline outline-line-primary--prominent text-sm bg-contentSurface-neutral--muted rounded-sm px-2 mx-1 text-onSurface-coolNeutral--default text-nowrap";
+/** What each text preset is made of (mirrors src/styles/text.css). */
+const textPresetSpecs: Record<TextPreset, string> = {
+  "title-1": "serif, 4xl, bold",
+  "title-2": "serif, 3xl, bold",
+  "title-3": "serif, 2xl, bold",
+  "title-4": "serif, xl, bold",
+  "title-5": "serif, lg, bold",
+  "body-2": "serif, lg, normal",
+  "body-1": "serif, md, normal",
+  "body-small": "serif, sm, normal",
+  "subtitle-1": "sans-b, sm, normal",
+  "button-1": "sans-a, md, bold",
+  "button-2": "serif, md, bold",
+};
 
 const onSurfaceVariants: OnSurfaceColorVariant[] = [
   "coolNeutral",
@@ -68,26 +81,26 @@ const spacingPixelValues: Record<number, number> = {
 };
 
 const lineVariants = [
-  { label: "neutral — muted", cls: "border-line-neutral--muted" },
-  { label: "neutral — default", cls: "border-line-neutral--default" },
-  { label: "neutral — prominent", cls: "border-line-neutral--prominent" },
-  { label: "primary — muted", cls: "border-line-primary--muted" },
-  { label: "primary — default", cls: "border-line-primary--default" },
-  { label: "primary — prominent", cls: "border-line-primary--prominent" },
-  { label: "secondary — muted", cls: "border-line-secondary--muted" },
-  { label: "secondary — default", cls: "border-line-secondary--default" },
+  { label: "neutral — muted", token: "--color-line-neutral-muted" },
+  { label: "neutral — default", token: "--color-line-neutral-default" },
+  { label: "neutral — prominent", token: "--color-line-neutral-prominent" },
+  { label: "primary — muted", token: "--color-line-primary-muted" },
+  { label: "primary — default", token: "--color-line-primary-default" },
+  { label: "primary — prominent", token: "--color-line-primary-prominent" },
+  { label: "secondary — muted", token: "--color-line-secondary-muted" },
+  { label: "secondary — default", token: "--color-line-secondary-default" },
   {
     label: "secondary — prominent",
-    cls: "border-line-secondary--prominent",
+    token: "--color-line-secondary-prominent",
   },
-  { label: "tertiary — muted", cls: "border-line-tertiary--muted" },
-  { label: "tertiary — default", cls: "border-line-tertiary--default" },
-  { label: "tertiary — prominent", cls: "border-line-tertiary--prominent" },
+  { label: "tertiary — muted", token: "--color-line-tertiary-muted" },
+  { label: "tertiary — default", token: "--color-line-tertiary-default" },
+  { label: "tertiary — prominent", token: "--color-line-tertiary-prominent" },
   {
     label: "primaryContrast — default",
-    cls: "border-line-primaryContrast--default",
+    token: "--color-line-primary-contrast-default",
   },
-  { label: "brand — accent", cls: "border-line-brand--accent" },
+  { label: "brand — accent", token: "--color-line-brand-accent" },
 ];
 
 const iconEntries = Object.entries(iconMap) as [
@@ -97,29 +110,14 @@ const iconEntries = Object.entries(iconMap) as [
 ---
 
 <Shell>
-  <header
-    class:list={[
-      "border-t-6 md:border-t-12 border-t-line-brand--accent",
-      "border-b-6 border-b-onSurface-primary--default",
-    ]}
-  >
-    <div
-      class:list={[
-        "flex flex-col-reverse sm:flex-row sm:justify-between gap-x-6",
-        "p-3 sm:p-6",
-        "max-w-6xl mx-auto",
-      ]}
-    >
-      <div
-        class:list={[
-          "space-y-2 flex flex-wrap sm:flex-nowrap items-center gap-x-6 grow",
-        ]}
-      >
-        <a class="block basis-50" href="/">
-          <img class:list={["h-16"]} src={logoUrl} alt={`${org.name} logo`} />
+  <header class="page-header">
+    <div class="header-inner">
+      <div class="brand stack" data-gap="1">
+        <a class="logo-link" href="/">
+          <img class="logo" src={logoUrl} alt={`${org.name} logo`} />
         </a>
       </div>
-      <div class:list={["flex justify-end items-center gap-3"]}>
+      <div class="cluster" data-justify="end" data-gap="2" data-nowrap>
         <Link to={"/about"} label="About" variant="button-2" />
         <Link to={"/contact"} label="Contact" variant="button-2" />
         <Button
@@ -153,7 +151,7 @@ const iconEntries = Object.entries(iconMap) as [
               <Typography variant="subtitle-1" prominence="muted"
                 >Sections</Typography
               >
-              <div class="flex flex-wrap gap-3">
+              <div class="cluster" data-gap="2">
                 <Link to="#layout-surfaces" label="Layout Surfaces" />
                 <Link to="#content-surfaces" label="Content Surfaces" />
                 <Link to="#on-surface-colors" label="On-Surface Colors" />
@@ -181,7 +179,8 @@ const iconEntries = Object.entries(iconMap) as [
           <Typography as="h2" variant="title-2">Layout Surfaces</Typography>
           <Typography
             variant="body-1"
-            set:html={`<code class="${codeClasses}">LayoutSurface</code> sets page-section backgrounds. The <code class="${codeClasses}">neutral</code> variant has 4 tonal keys for subtle variation. Other variants use fewer meaningful keys.`}
+            class="has-code"
+            set:html={`<code>LayoutSurface</code> sets page-section backgrounds. The <code>neutral</code> variant has 4 tonal keys for subtle variation. Other variants use fewer meaningful keys.`}
           />
         </Stack>
       </Container>
@@ -218,7 +217,8 @@ const iconEntries = Object.entries(iconMap) as [
           <Typography as="h2" variant="title-2">Content Surfaces</Typography>
           <Typography
             variant="body-1"
-            set:html={`<code class="${codeClasses}">ContentSurface</code> groups content within page sections. Each variant has three prominence levels: <strong>muted</strong>, <strong>default</strong>, and <strong>prominent</strong>.`}
+            class="has-code"
+            set:html={`<code>ContentSurface</code> groups content within page sections. Each variant has three prominence levels: <strong>muted</strong>, <strong>default</strong>, and <strong>prominent</strong>.`}
           />
           {
             colorVariants.map((variant) => (
@@ -226,7 +226,7 @@ const iconEntries = Object.entries(iconMap) as [
                 <Typography variant="subtitle-1" prominence="muted">
                   {variant}
                 </Typography>
-                <div class="grid grid-cols-3 gap-3">
+                <div class="surface-grid">
                   {(["muted", "default", "prominent"] as Prominence[]).map(
                     (p) => (
                       <ContentSurface
@@ -258,7 +258,7 @@ const iconEntries = Object.entries(iconMap) as [
             <Typography variant="subtitle-1" prominence="muted"
               >featureCard</Typography
             >
-            <div class="max-w-sm">
+            <div class="narrow">
               <ContentSurface variant="featureCard" paddingX={2} paddingY={2}>
                 <Typography>Feature card content surface</Typography>
               </ContentSurface>
@@ -289,7 +289,7 @@ const iconEntries = Object.entries(iconMap) as [
                   <Typography variant="subtitle-1" prominence="muted">
                     {variant}
                   </Typography>
-                  <div class="flex gap-6">
+                  <div class="cluster" data-gap="4" data-nowrap>
                     <Typography colorVariant={variant}>
                       {variant} — default
                     </Typography>
@@ -309,7 +309,7 @@ const iconEntries = Object.entries(iconMap) as [
               colorVariant="primaryContrast"
               colorVariantKey={1}
             >
-              <div class="flex gap-6 p-4">
+              <div class="cluster" data-gap="4" data-nowrap data-padding="3">
                 <Typography colorVariant="primaryContrast">
                   primaryContrast — default
                 </Typography>
@@ -337,9 +337,9 @@ const iconEntries = Object.entries(iconMap) as [
             Line tokens used for borders, dividers, and decorative rules.
           </Typography>
           {
-            lineVariants.map(({ label, cls }) => (
+            lineVariants.map(({ label, token }) => (
               <div>
-                <div class:list={["border-b-2", cls, "mb-1"]} />
+                <div class="line-swatch" style={`--line: var(${token})`} />
                 <Typography variant="subtitle-1" prominence="muted">
                   {label}
                 </Typography>
@@ -367,13 +367,11 @@ const iconEntries = Object.entries(iconMap) as [
           </Typography>
           {
             textPresets.map((preset) => {
-              const meta = textPresetMap[preset];
               return (
                 <div>
                   <Typography variant={preset}>{startCase(preset)}</Typography>
                   <Typography variant="subtitle-1" prominence="muted">
-                    {preset} — {meta.fontFamily}, {meta.fontSize},{" "}
-                    {meta.fontWeight}
+                    {preset} — {textPresetSpecs[preset]}
                   </Typography>
                 </div>
               );
@@ -396,10 +394,10 @@ const iconEntries = Object.entries(iconMap) as [
           <Typography variant="body-1">
             A 7-level spacing scale used for padding, margin, and gap values.
           </Typography>
-          <div class="flex flex-col gap-3">
+          <div class="stack" data-gap="2">
             {
               spaceSettingKeys.map((k) => (
-                <div class="flex items-center gap-3">
+                <div class="cluster" data-gap="2" data-nowrap>
                   <div class="self-start">
                     <ContentSurface
                       paddingX={k}
@@ -456,7 +454,7 @@ const iconEntries = Object.entries(iconMap) as [
           </Typography>
         </ContentSurface>
       </Container>
-      <div class="mt-4">
+      <div class="container-gap">
         <Container size={2} paddingX={1}>
           <ContentSurface
             paddingX={2}
@@ -480,7 +478,7 @@ const iconEntries = Object.entries(iconMap) as [
           <Typography variant="body-1">
             Vertical layout with configurable spacing between children.
           </Typography>
-          <div class="grid grid-cols-3 gap-6">
+          <div class="stack-demo">
             {
               ([1, 3, 6] as const).map((sp) => (
                 <div>
@@ -525,7 +523,7 @@ const iconEntries = Object.entries(iconMap) as [
             <Typography variant="subtitle-1" prominence="muted"
               >Filled (default)</Typography
             >
-            <div class="flex flex-wrap gap-2">
+            <div class="cluster" data-gap="1">
               {
                 colorVariants.map((c) => (
                   <Button as="a" colorVariant={c} label={startCase(c)} />
@@ -537,7 +535,7 @@ const iconEntries = Object.entries(iconMap) as [
             <Typography variant="subtitle-1" prominence="muted"
               >Outlined</Typography
             >
-            <div class="flex flex-wrap gap-2">
+            <div class="cluster" data-gap="1">
               {
                 colorVariants.map((c) => (
                   <Button
@@ -570,7 +568,7 @@ const iconEntries = Object.entries(iconMap) as [
             <div>
               <Button>
                 <Typography>
-                  Button with <strong class="font-bold">Typography</strong> slot
+                  Button with <strong>Typography</strong> slot
                 </Typography>
               </Button>
             </div>
@@ -588,7 +586,7 @@ const iconEntries = Object.entries(iconMap) as [
             <Typography variant="subtitle-1" prominence="muted"
               >Text presets</Typography
             >
-            <div class="flex flex-wrap items-baseline gap-4">
+            <div class="cluster" data-align="baseline" data-gap="3">
               <Link to="#" label="title-3 link" variant="title-3" />
               <Link to="#" label="body-1 link" variant="body-1" />
               <Link to="#" label="subtitle-1 link" variant="subtitle-1" />
@@ -598,7 +596,7 @@ const iconEntries = Object.entries(iconMap) as [
             <Typography variant="subtitle-1" prominence="muted"
               >Color variants</Typography
             >
-            <div class="flex flex-wrap items-baseline gap-4">
+            <div class="cluster" data-align="baseline" data-gap="3">
               <Link to="#" label="primary" colorVariant="primary" />
               <Link to="#" label="secondary" colorVariant="secondary" />
               <Link to="#" label="tertiary" colorVariant="tertiary" />
@@ -615,7 +613,7 @@ const iconEntries = Object.entries(iconMap) as [
               colorVariant="primaryContrast"
               colorVariantKey={1}
             >
-              <div class="p-4">
+              <div data-padding="3">
                 <Link
                   to="#"
                   label="primaryContrast link"
@@ -636,10 +634,10 @@ const iconEntries = Object.entries(iconMap) as [
           <Typography variant="body-1">
             All available icons from the icon map, rendered at default size.
           </Typography>
-          <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-4">
+          <div class="icon-grid">
             {
               iconEntries.map(([key, _value]) => (
-                <div class="flex flex-col items-center gap-1">
+                <div class="icon-cell">
                   <Icon
                     getIcon={(icons) => icons[key]}
                     colorVariant="primary"
@@ -655,10 +653,10 @@ const iconEntries = Object.entries(iconMap) as [
             <Typography variant="subtitle-1" prominence="muted"
               >Size variants</Typography
             >
-            <div class="flex items-end gap-6">
+            <div class="cluster" data-align="end" data-gap="4" data-nowrap>
               {
                 ([1, 2, 3] as const).map((s) => (
-                  <div class="flex flex-col items-center gap-1">
+                  <div class="icon-cell">
                     <Icon
                       getIcon={(icons) => icons.heart}
                       colorVariant="secondary"
@@ -676,12 +674,12 @@ const iconEntries = Object.entries(iconMap) as [
             <Typography variant="subtitle-1" prominence="muted"
               >Color variants</Typography
             >
-            <div class="flex items-center gap-6">
+            <div class="cluster" data-gap="4" data-nowrap>
               {
                 onSurfaceVariants
                   .filter((v) => v !== "primaryContrast")
                   .map((v) => (
-                    <div class="flex flex-col items-center gap-1">
+                    <div class="icon-cell">
                       <Icon
                         getIcon={(icons) => icons.heart}
                         colorVariant={v}
@@ -723,7 +721,7 @@ const iconEntries = Object.entries(iconMap) as [
               prominence="muted"
               colorVariant="primary">Card pattern</Typography
             >
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="card-grid">
               {
                 (["neutral", "primary", "secondary"] as const).map((v) => (
                   <ContentSurface
@@ -779,7 +777,7 @@ const iconEntries = Object.entries(iconMap) as [
                 <Typography colorVariant="warmNeutral">
                   Outer: ContentSurface(neutral, muted)
                 </Typography>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="nested-grid">
                   <ContentSurface
                     paddingX={2}
                     paddingY={2}
@@ -865,3 +863,124 @@ const iconEntries = Object.entries(iconMap) as [
     </LayoutSurface>
   </main>
 </Shell>
+
+<style>
+  .page-header {
+    border-top: 6px solid var(--color-line-brand-accent);
+    border-bottom: 6px solid var(--color-on-surface-primary-default);
+  }
+  .header-inner {
+    display: flex;
+    flex-direction: column-reverse;
+    column-gap: var(--space-4);
+    max-width: var(--width-content-wide);
+    margin-inline: auto;
+    padding: var(--space-2);
+  }
+  .brand {
+    display: flex;
+    flex-grow: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-4);
+  }
+  .logo-link {
+    display: block;
+    flex-basis: 12.5rem;
+  }
+  .logo {
+    height: 4rem;
+  }
+
+  /* Token names inside the intro copy (rendered via set:html). */
+  .has-code :global(code) {
+    margin-inline: var(--space-1);
+    padding-inline: var(--space-1);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-sm);
+    color: var(--color-on-surface-cool-neutral-default);
+    white-space: nowrap;
+    background-color: var(--color-content-surface-neutral-muted);
+    border-radius: var(--radius-sm);
+    outline: 1px solid var(--color-line-primary-prominent);
+  }
+
+  /* Fixed-column demo grids; --cols changes per breakpoint below. */
+  .surface-grid,
+  .stack-demo,
+  .icon-grid,
+  .card-grid,
+  .nested-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  }
+  .surface-grid {
+    --cols: 3;
+    gap: var(--space-2);
+  }
+  .stack-demo {
+    --cols: 3;
+    gap: var(--space-4);
+  }
+  .icon-grid {
+    --cols: 4;
+    gap: var(--space-3);
+  }
+  .card-grid {
+    --cols: 1;
+    gap: var(--space-3);
+  }
+  .nested-grid {
+    --cols: 2;
+    gap: var(--space-2);
+  }
+
+  .narrow {
+    max-width: 24rem;
+  }
+
+  .line-swatch {
+    margin-bottom: var(--space-1);
+    border-bottom: 2px solid var(--line);
+  }
+
+  .self-start {
+    align-self: flex-start;
+  }
+
+  .container-gap {
+    margin-top: var(--space-3);
+  }
+
+  .icon-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  @media (min-width: 40rem) {
+    .header-inner {
+      flex-direction: row;
+      justify-content: space-between;
+      padding: var(--space-4);
+    }
+    .brand {
+      flex-wrap: nowrap;
+    }
+    .icon-grid {
+      --cols: 6;
+    }
+    .card-grid {
+      --cols: 3;
+    }
+  }
+  @media (min-width: 48rem) {
+    .page-header {
+      border-top-width: 12px;
+    }
+    .icon-grid {
+      --cols: 8;
+    }
+  }
+</style>

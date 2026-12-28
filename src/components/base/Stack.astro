@@ -1,36 +1,26 @@
 ---
 import type { HTMLTag, Polymorphic } from "astro/types";
 
-import {
-  marginBottomMap,
-  spaceYMap,
-  type SpaceSetting,
-} from "@styles/utils/spacing";
+import type { SpaceSetting } from "@styles/types";
 
 type Props<Tag extends HTMLTag = "div"> = Polymorphic<{ as: Tag }> & {
   spacing?: SpaceSetting;
   marginBottom?: SpaceSetting;
-  reverse?: boolean;
-  divide?: boolean;
 };
 
 const {
   as: Tag = "div",
   spacing = 1,
   marginBottom,
-  reverse,
-  divide,
+  class: className,
   ...attrs
 } = Astro.props;
 ---
 
 <Tag
-  class:list={[
-    spaceYMap[spacing ?? 1],
-    marginBottom && marginBottomMap[marginBottom],
-    reverse && "flex flex-col-reverse",
-    divide && "divide-y",
-  ]}
+  class:list={["stack", className]}
+  data-gap={spacing}
+  data-margin-bottom={marginBottom}
   {...attrs}
 >
   <slot />

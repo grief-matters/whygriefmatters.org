@@ -38,7 +38,7 @@ const { personData } = Astro.props;
 <SitePageLayout>
   <LayoutSurface as="header" colorVariant={"primaryContrast"}>
     <Container paddingX={4} paddingY={4} size={2}>
-      <div class="space-y-3 md:gap-6 md:flex md:items-center md:justify-evenly">
+      <div class="person-header stack" data-gap="2">
         <Stack spacing={1}>
           <Typography as="h1" variant="title-1" colorVariant="primaryContrast">
             {personData.fullName}
@@ -50,7 +50,7 @@ const { personData } = Astro.props;
             {`Learn more about our ${personData.role}, ${personData.fullName}`}
           </Typography>
         </Stack>
-        <div class="flex justify-center">
+        <div class="avatar-row">
           <!-- todo fix -->
           <!-- <PersonAvatar
             image={personData.avatar !== null
@@ -83,10 +83,29 @@ const { personData } = Astro.props;
         <PortableTextContentBlock portableText={personData.personalStory} />
       )
     }
-    <div class="text-center my-6">
+    <div class="team-link">
       <Link to={`/about/team`}>
         {"Meet the rest of our team, volunteers and other contributors"}
       </Link>
     </div>
   </Section>
 </SitePageLayout>
+
+<style>
+  @media (min-width: 48rem) {
+    .person-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      gap: var(--space-4);
+    }
+  }
+  .avatar-row {
+    display: flex;
+    justify-content: center;
+  }
+  .team-link {
+    margin-block: var(--space-4);
+    text-align: center;
+  }
+</style>

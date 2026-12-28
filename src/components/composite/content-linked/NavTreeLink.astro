@@ -1,6 +1,6 @@
 ---
-import type { OnSurfaceColorVariant } from "@styles/utils/color";
-import type { TextPreset } from "@styles/utils/typography";
+import type { OnSurfaceColorVariant } from "@styles/types";
+import type { TextPreset } from "@styles/types";
 
 import type { NavTreeLeaf, NavTreeStatic } from "@ui/utils/navigation-tree";
 
@@ -14,7 +14,7 @@ interface Props {
   class?: string;
 }
 
-const { node, variant, colorVariant, class: className } = Astro.props;
+const { node, variant, colorVariant, class: className, ...attrs } = Astro.props;
 ---
 
 {
@@ -24,6 +24,7 @@ const { node, variant, colorVariant, class: className } = Astro.props;
       variant={variant}
       colorVariant={colorVariant}
       class={className}
+      {...attrs}
     />
   ) : (
     <StaticNavItem
@@ -31,6 +32,7 @@ const { node, variant, colorVariant, class: className } = Astro.props;
       variant={variant}
       colorVariant={colorVariant}
       class={className}
+      {...attrs}
     />
   )
 }

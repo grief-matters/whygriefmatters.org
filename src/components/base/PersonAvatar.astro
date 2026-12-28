@@ -11,12 +11,7 @@ interface Props {
 const { image, name } = Astro.props;
 ---
 
-<ContentSurface
-  paddingX={2}
-  paddingY={2}
-  variant="featureCard"
-  class:list={["max-w-sm"]}
->
+<ContentSurface paddingX={2} paddingY={2} variant="featureCard" class="avatar">
   {
     image !== null && (
       <SanityImageComp
@@ -28,3 +23,9 @@ const { image, name } = Astro.props;
     )
   }
 </ContentSurface>
+
+<style>
+  .avatar {
+    max-width: 24rem;
+  }
+</style>

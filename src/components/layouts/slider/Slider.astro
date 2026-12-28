@@ -2,10 +2,32 @@
 
 ---
 
-<div class="max-w-6xl xl:mx-auto">
-  <div class="w-full overflow-hidden">
-    <div class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth">
+<div class="slider">
+  <div class="viewport">
+    <div class="track">
       <slot />
     </div>
   </div>
 </div>
+
+<style>
+  .slider {
+    max-width: var(--width-content-wide);
+  }
+  .viewport {
+    width: 100%;
+    overflow: hidden;
+  }
+  .track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+  }
+
+  @media (min-width: 80rem) {
+    .slider {
+      margin-inline: auto;
+    }
+  }
+</style>

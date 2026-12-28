@@ -25,31 +25,22 @@ const mainNavTree = await getNavigationTree(contentConfig.navigation.main);
 const triageNavTree = await getNavigationTree(contentConfig.navigation.triage);
 ---
 
-<div
-  class:list={[
-    "flex flex-col-reverse sm:flex-row sm:justify-between gap-x-6",
-    "p-3 sm:p-6",
-    "max-w-6xl mx-auto",
-  ]}
->
-  <div
-    class:list={[
-      "justify-between space-y-2 flex flex-wrap sm:flex-nowrap items-center gap-x-6 grow",
-    ]}
-  >
-    <a class="block basis-50 relative" href="/">
-      <img class:list={["h-16"]} src={logoUrl} alt={`${org.name} logo`} />
+<div class="masthead">
+  <div class="brand-row">
+    <a class="logo" href="/">
+      <img src={logoUrl} alt={`${org.name} logo`} />
       <span
-        class="block absolute left-0 -bottom-1 bg-layoutSurface-primary--1 px-2 text-sm font-serif text-onSurface-primary--default rounded"
-      >
-        {"Beta"}
-      </span>
+        class="beta"
+        data-text="body-small"
+        data-text-color="primary"
+        set:text="Beta"
+      />
     </a>
-    <div class="md:hidden">
+    <div class="mobile-only">
       <MobileNav navTree={mainNavTree} />
     </div>
   </div>
-  <div class:list={["flex justify-end items-center gap-3"]}>
+  <div class="cluster" data-justify="end" data-gap="2" data-nowrap>
     <Link to={"/search"} variant="button-2">{"Search"}</Link>
     <Link to={"/about"} label="About" variant="button-2" />
     <Link to={"/contact"} label="Contact" variant="button-2" />
@@ -64,8 +55,73 @@ const triageNavTree = await getNavigationTree(contentConfig.navigation.triage);
   </div>
 </div>
 
-<div class="hidden md:block">
+<div class="desktop-only">
   <DesktopNav navTree={mainNavTree} />
 </div>
 
 <TriageNav navTree={triageNavTree} />
+
+<style>
+  .masthead {
+    display: flex;
+    flex-direction: column-reverse;
+    column-gap: var(--space-4);
+    max-width: var(--width-content-wide);
+    margin-inline: auto;
+    padding: var(--space-2);
+  }
+
+  .brand-row {
+    display: flex;
+    flex-grow: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--space-4);
+  }
+  .brand-row > :not(:last-child) {
+    margin-bottom: var(--space-1);
+  }
+
+  .logo {
+    position: relative;
+    display: block;
+    flex-basis: 12.5rem;
+  }
+  .logo img {
+    height: 4rem;
+  }
+  .beta {
+    position: absolute;
+    left: 0;
+    bottom: -0.25rem;
+    display: block;
+    padding-inline: var(--space-1);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-layout-surface-primary-1);
+  }
+
+  .desktop-only {
+    display: none;
+  }
+
+  @media (min-width: 40rem) {
+    .masthead {
+      flex-direction: row;
+      justify-content: space-between;
+      padding: var(--space-4);
+    }
+    .brand-row {
+      flex-wrap: nowrap;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .mobile-only {
+      display: none;
+    }
+    .desktop-only {
+      display: block;
+    }
+  }
+</style>

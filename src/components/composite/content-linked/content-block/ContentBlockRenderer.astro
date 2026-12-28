@@ -14,7 +14,7 @@ import FeaturedNavListItem from "../FeaturedNavListItem.astro";
 import EmphasizedNavListItem from "../EmphasizedNavListItem.astro";
 import ImageRowRenderer from "./ImageRowRenderer.astro";
 import type { ContentBlockHeadingLevel } from "@content/model/shared/headingLevel";
-import type { TextPreset } from "@styles/utils/typography";
+import type { TextPreset } from "@styles/types";
 
 interface Props {
   contentBlockRef: ReferenceDataEntry<"contentBlocks", string>;
@@ -94,21 +94,11 @@ const headingLevelTextPresetMap: Record<ContentBlockHeadingLevel, TextPreset> =
         );
       case "featuredNavItems":
         return (
-          <div class="max-w-6xl xl:mx-auto">
-            <div class="w-full overflow-hidden md:overflow-visible">
-              <div
-                class:list={[
-                  "flex overflow-x-auto snap-x snap-mandatory scroll-smooth",
-                  "md:grid md:grid-cols-3 md:gap-4 md:overflow-visible",
-                ]}
-              >
+          <div class="featured-nav">
+            <div class="featured-nav-viewport">
+              <div class="featured-nav-track">
                 {contentItem.items.map((item) => (
-                  <div
-                    class:list={[
-                      "basis-xs shrink-0 grow snap-center max-w-sm px-1 py-2",
-                      "md:basis-auto md:max-w-none md:p-0",
-                    ]}
-                  >
+                  <div class="featured-nav-item">
                     <FeaturedNavListItem fullHeight item={item} />
                   </div>
                 ))}
@@ -135,7 +125,7 @@ const headingLevelTextPresetMap: Record<ContentBlockHeadingLevel, TextPreset> =
       case "navItems":
         return (
           <Container paddingX={3}>
-            <div class="flex flex-wrap justify-center gap-3 pb-4">
+            <div class="nav-items">
               {contentItem.items.map((item) => (
                 <EmphasizedNavListItem item={item} />
               ))}
@@ -146,7 +136,7 @@ const headingLevelTextPresetMap: Record<ContentBlockHeadingLevel, TextPreset> =
         const { contentType: _contentType, ...navItem } = contentItem;
         return (
           <Container paddingX={3}>
-            <div class="flex justify-center">
+            <div class="nav-item">
               <EmphasizedNavListItem item={{ kind: "navItem", ...navItem }} />
             </div>
           </Container>
@@ -163,3 +153,61 @@ const headingLevelTextPresetMap: Record<ContentBlockHeadingLevel, TextPreset> =
     }
   })
 }
+
+<style>
+  /* Featured nav items: a swipeable row on mobile, a 3-column grid from md */
+  .featured-nav {
+    max-width: var(--width-content-wide);
+  }
+  .featured-nav-viewport {
+    width: 100%;
+    overflow: hidden;
+  }
+  .featured-nav-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+  }
+  .featured-nav-item {
+    flex: 1 0 20rem;
+    max-width: 24rem;
+    padding: var(--space-1);
+    scroll-snap-align: center;
+  }
+
+  .nav-items {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+    padding-bottom: var(--space-3);
+  }
+  .nav-item {
+    display: flex;
+    justify-content: center;
+  }
+
+  @media (min-width: 48rem) {
+    .featured-nav-viewport {
+      overflow: visible;
+    }
+    .featured-nav-track {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-3);
+      overflow: visible;
+    }
+    .featured-nav-item {
+      flex-basis: auto;
+      max-width: none;
+      padding: 0;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .featured-nav {
+      margin-inline: auto;
+    }
+  }
+</style>

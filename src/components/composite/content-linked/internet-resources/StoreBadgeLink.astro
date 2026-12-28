@@ -1,0 +1,32 @@
+---
+interface Props {
+  href: string;
+  /** Accessible name, e.g. "Listen on Spotify" */
+  label: string;
+  /** Badge image path */
+  src: string;
+  /** Draw a border around badges whose artwork has none */
+  bordered?: boolean;
+}
+
+const { href, label, src, bordered } = Astro.props;
+---
+
+<a class="store-link" rel="noopener noreferrer" target="_blank" href={href}>
+  <span class="visually-hidden">{label}</span>
+  <img height="40" src={src} alt="" data-bordered={bordered || undefined} />
+</a>
+
+<style>
+  .store-link {
+    display: block;
+  }
+  img {
+    height: 2.5rem;
+  }
+  img[data-bordered] {
+    padding: var(--space-1);
+    border: 1px solid var(--color-line-neutral-muted);
+    border-radius: var(--radius-md);
+  }
+</style>

@@ -1,5 +1,5 @@
 ---
-import type { TextPreset } from "@styles/utils/typography";
+import type { TextPreset } from "@styles/types";
 
 import type { NavTreeNode } from "@ui/utils/navigation-tree";
 
@@ -29,7 +29,7 @@ const linkVariant = clamp(linkVariants);
 
 {
   node.kind === "navItemGroup" ? (
-    <div class:list={[depth > 0 && "mt-2"]}>
+    <div class="branch" data-nested={depth > 0 || undefined}>
       {node.label && (
         <Typography
           as="span"
@@ -38,7 +38,7 @@ const linkVariant = clamp(linkVariants);
           set:text={node.label}
         />
       )}
-      <ul class:list={["mt-1 space-y-2", depth > 0 && "ml-3"]}>
+      <ul class="items stack" data-gap="1">
         {node.items.map((child) => (
           <li>
             <Astro.self node={child} depth={depth + 1} />
@@ -50,3 +50,15 @@ const linkVariant = clamp(linkVariants);
     <NavTreeLink node={node} variant={linkVariant} colorVariant="primary" />
   )
 }
+
+<style>
+  .branch[data-nested] {
+    margin-top: var(--space-1);
+  }
+  .items {
+    margin-top: var(--space-1);
+  }
+  .branch[data-nested] > .items {
+    margin-left: var(--space-2);
+  }
+</style>

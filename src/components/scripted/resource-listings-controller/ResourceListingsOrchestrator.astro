@@ -65,13 +65,7 @@ const filterGroups = buildFilterGroups({
                   set:text="Recommended Resources"
                 />
                 {recommendedResources.map((resource) => (
-                  <div
-                    data-resource-item
-                    class:list={[
-                      "not-last:pb-6",
-                      "not-last:border-b border-b-line-coolNeutral--default",
-                    ]}
-                  >
+                  <div data-resource-item class="recommended-item">
                     <InternetResourceListingRenderer entry={resource} />
                   </div>
                 ))}
@@ -81,7 +75,7 @@ const filterGroups = buildFilterGroups({
         </div>
       )
     }
-    <div class:list={["md:grid md:grid-cols-[1fr_auto] md:gap-6 lg:gap-12"]}>
+    <div class="listings-layout">
       <Container>
         {
           Object.keys(mainResources).length > 0 && (
@@ -92,11 +86,11 @@ const filterGroups = buildFilterGroups({
       {
         jumpResourceTypes.length > 0 && (
           <nav
-            class="hidden md:block"
+            class="jump-nav"
             data-jump-nav
             aria-label="Jump to resource type"
           >
-            <div class="md:sticky md:top-40 md:mt-12">
+            <div class="jump-nav-inner">
               <JumpLinks resourceTypes={jumpResourceTypes} />
             </div>
           </nav>
@@ -105,7 +99,7 @@ const filterGroups = buildFilterGroups({
     </div>
     {
       jumpResourceTypes.length > 0 && (
-        <div class="md:hidden fixed bottom-4 right-4 z-10" data-mobile-jump>
+        <div class="mobile-jump" data-mobile-jump>
           <Button
             as="button"
             type="button"
@@ -115,18 +109,14 @@ const filterGroups = buildFilterGroups({
             colorVariant="neutral"
             styleVariant="outlined"
           />
-          <div
-            data-mobile-jump-panel
-            hidden
-            class="mt-2 p-3 bg-contentSurface-neutral--muted border border-line-neutral--default rounded-lg shadow-lg"
-          >
-            <div class="flex justify-between gap-3">
+          <div data-mobile-jump-panel hidden class="mobile-jump-panel">
+            <div class="mobile-jump-row">
               <JumpLinks resourceTypes={jumpResourceTypes} />
               <button
                 type="button"
                 data-mobile-jump-close
                 aria-label="Close jump menu"
-                class="self-start text-onSurface-coolNeutral--muted hover:text-onSurface-coolNeutral--default"
+                class="mobile-jump-close"
               >
                 ✕
               </button>
@@ -137,6 +127,72 @@ const filterGroups = buildFilterGroups({
     }
   </Spacer>
 </resource-filter-controller>
+
+<style>
+  .recommended-item:not(:last-child) {
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-line-cool-neutral-default);
+  }
+
+  .jump-nav {
+    display: none;
+  }
+
+  /* Phones: a floating "Jump To" button that opens a small panel. */
+  .mobile-jump {
+    position: fixed;
+    right: var(--space-3);
+    bottom: var(--space-3);
+    z-index: 10;
+  }
+  .mobile-jump-panel {
+    margin-top: var(--space-1);
+    padding: var(--space-2);
+    background-color: var(--color-content-surface-neutral-muted);
+    border: 1px solid var(--color-line-neutral-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+  .mobile-jump-row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  .mobile-jump-close {
+    align-self: flex-start;
+    color: var(--color-on-surface-cool-neutral-muted);
+  }
+  @media (hover: hover) {
+    .mobile-jump-close:hover {
+      color: var(--color-on-surface-cool-neutral-default);
+    }
+  }
+
+  /* Wider screens: listings beside a sticky jump-link column. */
+  @media (min-width: 48rem) {
+    .listings-layout {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: var(--space-4);
+    }
+    .jump-nav {
+      display: block;
+    }
+    .jump-nav-inner {
+      position: sticky;
+      top: 10rem;
+      margin-top: var(--space-6);
+    }
+    .mobile-jump {
+      display: none;
+    }
+  }
+  @media (min-width: 64rem) {
+    .listings-layout {
+      gap: var(--space-6);
+    }
+  }
+</style>
 
 <script>
   type FilterMap = Map<string, Set<string>>;

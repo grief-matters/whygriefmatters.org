@@ -2,7 +2,6 @@
 import { getEntry, type ReferenceDataEntry } from "astro:content";
 import partition from "lodash/partition";
 
-import { gapMap, spaceYMap, paddingSettingMap } from "@styles/utils/spacing";
 import Container from "@ui/base/Container.astro";
 import PortableTextContentBlock from "@ui/base/PortableTextContentBlock.astro";
 import Stack from "@ui/base/Stack.astro";
@@ -48,17 +47,14 @@ const [leadInContent, coreValues] = partition(
     })
   }
   <Container size={2}>
-    <div class:list={[gapMap[5], "px-12 grid sm:grid-cols-2 lg:grid-cols-4"]}>
+    <div class="core-values" data-padding-x="6">
       {
         coreValues.map((cv, i) => (
           <div
-            class:list={[
-              spaceYMap[2],
-              paddingSettingMap[4],
-              i % 2 === 0
-                ? "bg-contentSurface-primaryContrast--prominent"
-                : "bg-contentSurface-primaryContrast--default",
-            ]}
+            class="stack core-value"
+            data-gap="2"
+            data-padding="4"
+            data-shade={i % 2 === 0 ? "prominent" : "default"}
           >
             <Typography
               as="h3"
@@ -79,3 +75,27 @@ const [leadInContent, coreValues] = partition(
     </div>
   </Container>
 </Stack>
+
+<style>
+  .core-values {
+    display: grid;
+    gap: var(--space-5);
+  }
+  .core-value[data-shade="prominent"] {
+    background-color: var(--color-content-surface-primary-contrast-prominent);
+  }
+  .core-value[data-shade="default"] {
+    background-color: var(--color-content-surface-primary-contrast-default);
+  }
+
+  @media (min-width: 40rem) {
+    .core-values {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .core-values {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

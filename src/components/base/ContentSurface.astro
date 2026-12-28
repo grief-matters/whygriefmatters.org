@@ -1,16 +1,11 @@
 ---
 import type { Polymorphic } from "astro/types";
 
-import { type Prominence } from "@styles/utils/shared";
-import {
-  type SurfaceColorVariant,
-  standardVariantsClassMap,
-} from "@styles/utils/color";
-import {
-  paddingXSettingMap,
-  paddingYSettingMap,
-  type SpaceSetting,
-} from "@styles/utils/spacing";
+import type {
+  Prominence,
+  SpaceSetting,
+  SurfaceColorVariant,
+} from "@styles/types";
 
 type SurfaceElement = "div" | "article" | "aside" | "section";
 export type ContentSurfaceVariant = SurfaceColorVariant | "featureCard";
@@ -36,26 +31,48 @@ const {
   ...attrs
 } = Astro.props;
 
-const classes =
-  variant === "featureCard"
-    ? [
-        "shadow-lg bg-contentSurface-neutral--prominent",
-        "border border-line-coolNeutral--muted",
-      ]
-    : [
-        standardVariantsClassMap[variant][prominence],
-        variant !== "primaryContrast" && "rounded-sm",
-      ];
+const isFeatureCard = variant === "featureCard";
 ---
 
 <Tag
-  class:list={[
-    ...classes,
-    paddingX ? paddingXSettingMap[paddingX] : null,
-    paddingY ? paddingYSettingMap[paddingY] : null,
-    fullHeight && "h-full",
-  ]}
+  data-content-surface={variant}
+  data-surface={isFeatureCard ? undefined : variant}
+  data-prominence={isFeatureCard ? undefined : prominence}
+  data-padding-x={paddingX}
+  data-padding-y={paddingY}
+  data-full-height={fullHeight || undefined}
   {...attrs}
 >
   <slot />
 </Tag>
+
+<style>
+  [data-surface] {
+    background-color: var(--palette-surface-default);
+    border: 1px solid var(--palette-line-default);
+    border-radius: var(--radius-sm);
+  }
+  [data-prominence="muted"] {
+    background-color: var(--palette-surface-muted);
+    border-color: var(--palette-line-muted);
+  }
+  [data-prominence="prominent"] {
+    background-color: var(--palette-surface-prominent);
+    border-color: var(--palette-line-prominent);
+  }
+
+  [data-surface="primaryContrast"] {
+    border: none;
+    border-radius: 0;
+  }
+
+  [data-content-surface="featureCard"] {
+    background-color: var(--color-content-surface-neutral-prominent);
+    border: 1px solid var(--color-line-cool-neutral-muted);
+    box-shadow: var(--shadow-lg);
+  }
+
+  [data-full-height] {
+    height: 100%;
+  }
+</style>

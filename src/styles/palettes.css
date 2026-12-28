@@ -1,0 +1,102 @@
+/*
+ * Palettes: map a component's color props onto semantic tokens, once.
+ * Imported into the `props` layer by global.css.
+ *
+ * A component puts the attribute on its root and reads the variables in its
+ * scoped <style>:
+ *
+ *   <p data-text-color="secondary">     color: var(--palette-text);
+ *   <svg data-text-color="secondary">   stroke: var(--palette-accent);
+ *   <div data-surface="tertiary">       background: var(--palette-surface-muted);
+ *
+ * The variables inherit, so descendants without their own palette attribute
+ * use the nearest ancestor's palette.
+ */
+
+/* ---------- Text (on-surface) palettes ----------
+ * --palette-text / --palette-text-muted: text colors
+ * --palette-accent: decorative strokes and fills (icons, stars)
+ */
+[data-text-color="primary"] {
+  --palette-text: var(--color-on-surface-primary-default);
+  --palette-text-muted: var(--color-on-surface-primary-muted);
+  --palette-accent: var(--color-line-primary-prominent);
+}
+[data-text-color="secondary"] {
+  --palette-text: var(--color-on-surface-secondary-default);
+  --palette-text-muted: var(--color-on-surface-secondary-muted);
+  --palette-accent: var(--color-line-secondary-prominent);
+}
+[data-text-color="tertiary"] {
+  --palette-text: var(--color-on-surface-tertiary-default);
+  --palette-text-muted: var(--color-on-surface-tertiary-muted);
+  --palette-accent: var(--color-line-tertiary-prominent);
+}
+[data-text-color="coolNeutral"] {
+  --palette-text: var(--color-on-surface-cool-neutral-default);
+  --palette-text-muted: var(--color-on-surface-cool-neutral-muted);
+  --palette-accent: var(--color-line-cool-neutral-default);
+}
+[data-text-color="warmNeutral"] {
+  --palette-text: var(--color-on-surface-warm-neutral-default);
+  --palette-text-muted: var(--color-on-surface-warm-neutral-muted);
+  --palette-accent: var(--color-line-neutral-default);
+}
+[data-text-color="primaryContrast"] {
+  --palette-text: var(--color-on-surface-primary-contrast-default);
+  --palette-text-muted: var(--color-on-surface-primary-contrast-muted);
+  --palette-accent: var(--color-line-primary-contrast-default);
+}
+
+/* ---------- Surface palettes (background + matching lines) ---------- */
+[data-surface="neutral"] {
+  --palette-surface-muted: var(--color-content-surface-neutral-muted);
+  --palette-surface-default: var(--color-content-surface-neutral-default);
+  --palette-surface-prominent: var(--color-content-surface-neutral-prominent);
+  --palette-line-muted: var(--color-line-neutral-muted);
+  --palette-line-default: var(--color-line-neutral-default);
+  --palette-line-prominent: var(--color-line-neutral-prominent);
+}
+[data-surface="primary"] {
+  --palette-surface-muted: var(--color-content-surface-primary-muted);
+  --palette-surface-default: var(--color-content-surface-primary-default);
+  --palette-surface-prominent: var(--color-content-surface-primary-prominent);
+  --palette-line-muted: var(--color-line-primary-muted);
+  --palette-line-default: var(--color-line-primary-default);
+  --palette-line-prominent: var(--color-line-primary-prominent);
+}
+[data-surface="secondary"] {
+  --palette-surface-muted: var(--color-content-surface-secondary-muted);
+  --palette-surface-default: var(--color-content-surface-secondary-default);
+  --palette-surface-prominent: var(--color-content-surface-secondary-prominent);
+  --palette-line-muted: var(--color-line-secondary-muted);
+  --palette-line-default: var(--color-line-secondary-default);
+  --palette-line-prominent: var(--color-line-secondary-prominent);
+}
+[data-surface="tertiary"] {
+  --palette-surface-muted: var(--color-content-surface-tertiary-muted);
+  --palette-surface-default: var(--color-content-surface-tertiary-default);
+  --palette-surface-prominent: var(--color-content-surface-tertiary-prominent);
+  --palette-line-muted: var(--color-line-tertiary-muted);
+  --palette-line-default: var(--color-line-tertiary-default);
+  --palette-line-prominent: var(--color-line-tertiary-prominent);
+}
+[data-surface="primaryContrast"] {
+  --palette-surface-muted: var(--color-content-surface-primary-contrast-muted);
+  --palette-surface-default: var(
+    --color-content-surface-primary-contrast-default
+  );
+  --palette-surface-prominent: var(
+    --color-content-surface-primary-contrast-prominent
+  );
+  /* primaryContrast has no prominent line token */
+  --palette-line-muted: var(--color-line-primary-contrast-muted);
+  --palette-line-default: var(--color-line-primary-contrast-default);
+  --palette-line-prominent: var(--color-line-primary-contrast-default);
+}
+[data-surface="donate"] {
+  --palette-surface-muted: var(--color-content-surface-donate-muted);
+  --palette-surface-default: var(--color-content-surface-donate-default);
+  --palette-surface-prominent: var(--color-content-surface-donate-prominent);
+  /* donate has no line tokens */
+}

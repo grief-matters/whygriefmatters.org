@@ -1,12 +1,9 @@
 ---
 import type { SanityImage } from "@content/model/image";
-
 import type {
-  SurfaceColorVariant,
   LayoutSurfaceVariantKey,
-} from "@styles/utils/color";
-
-import { paddingXSettingMap, paddingYSettingMap } from "@styles/utils/spacing";
+  SurfaceColorVariant,
+} from "@styles/types";
 
 import LayoutSurface from "@ui/base/LayoutSurface.astro";
 import SanityImageComp from "@ui/base/SanityImage.astro";
@@ -27,31 +24,62 @@ const hasFooter = Astro.slots.has("footer");
   colorVariant={surfaceVariant}
   colorVariantKey={surfaceVariantKey}
 >
-  <div class="md:grid md:grid-cols-2 md:min-h-100">
-    <div class="md:order-2 md:relative">
-      <SanityImageComp
-        classList={["md:absolute md:inset-0 md:h-full md:w-full"]}
-        objectFit="cover"
-        image={image}
-      />
+  <div class="page-header">
+    <div class="media">
+      <SanityImageComp objectFit="cover" image={image} />
     </div>
-    <div class="md:order-1">
-      <div class:list={["md:h-full md:flex md:flex-col"]}>
-        <div class:list={["md:h-full", "md:flex md:items-center"]}>
-          <div
-            class:list={[
-              paddingXSettingMap[5],
-              paddingYSettingMap[6],
-              "md:flex md:items-center md:justify-end md:grow",
-            ]}
-          >
-            <div class="basis-100">
-              <slot />
-            </div>
+    <div class="body">
+      <div class="content">
+        <div class="text" data-padding-x="5" data-padding-y="6">
+          <div class="text-inner">
+            <slot />
           </div>
         </div>
-        {hasFooter && <slot name="footer" />}
       </div>
+      {hasFooter && <slot name="footer" />}
     </div>
   </div>
 </LayoutSurface>
+
+<style>
+  .text-inner {
+    flex-basis: 25rem;
+  }
+
+  @media (min-width: 48rem) {
+    .page-header {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      min-height: 25rem;
+    }
+
+    .media {
+      order: 2;
+      position: relative;
+    }
+    .media :global(img) {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .body {
+      order: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .content {
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+    .text {
+      display: flex;
+      flex-grow: 1;
+      align-items: center;
+      justify-content: flex-end;
+    }
+  }
+</style>

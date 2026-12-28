@@ -1,5 +1,5 @@
 ---
-import type { OnSurfaceColorVariant } from "@styles/utils/color";
+import type { OnSurfaceColorVariant } from "@styles/types";
 import { type iconMap, type IconMapValue } from "@ui/utils/icon";
 
 import Icon from "@ui/base/Icon.astro";
@@ -22,7 +22,7 @@ const {
 ---
 
 <button type="button" color="coolNeutral" {...attrs}>
-  <span class="flex items-center gap-1">
+  <span data-icon-text>
     {
       iconPosition === "start" && (
         <Icon colorVariant={colorVariant} getIcon={getIcon} />
@@ -36,3 +36,11 @@ const {
     }
   </span>
 </button>
+
+<style>
+  [data-icon-text] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+</style>

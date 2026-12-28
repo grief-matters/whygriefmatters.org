@@ -1,18 +1,11 @@
 ---
 import { getCollection, getEntries, getEntry } from "astro:content";
-import kebabCase from "lodash/kebabCase";
-
-import type { SocialVal } from "@content/model/person";
-
-import type { IconKey } from "@ui/utils/icon";
-
-import { paddingBottomMap, marginBottomMap } from "@styles/utils/spacing";
 
 import PageHeaderLayout from "@ui/layouts/PageHeaderLayout.astro";
 import Section from "@ui/layouts/Section.astro";
 import SitePageLayout from "@ui/layouts/SitePageLayout.astro";
+import TeamMemberCard from "@ui/composite/content-linked/TeamMemberCard.astro";
 
-import Icon from "@ui/base/Icon.astro";
 import Link from "@ui/base/Link.astro";
 // import PersonAvatar from "@ui/base/PersonAvatar.astro";
 import PortableTextContentBlock from "@ui/base/PortableTextContentBlock.astro";
@@ -24,7 +17,6 @@ import Button from "@ui/base/Button.astro";
 
 import ContentBlockRenderer from "@ui/composite/content-linked/content-block/ContentBlockRenderer.astro";
 import PersonGroupRenderer from "@ui/composite/content-linked/content-block/PersonGroupRenderer.astro";
-import PersonAvatar from "@ui/base/PersonAvatar.astro";
 
 const contentGroup = await getCollection(
   "contentGroups",
@@ -97,27 +89,6 @@ const volunteerGroups = volunteerSection.data.content.filter(
 if (volunteerGroups.length === 0) {
   throw new Error("Could not find any volunteer groups in volunteer section");
 }
-
-type SocialConfig = {
-  type: SocialVal;
-  hrefFn: (val: string) => string;
-  icon: IconKey;
-  a11yLabel: string;
-};
-const socialConfigMap: Record<SocialVal, SocialConfig> = {
-  linkedIn: {
-    type: "linkedIn",
-    hrefFn: (val) => val,
-    icon: "linkedIn",
-    a11yLabel: "Linked In profile",
-  },
-  email: {
-    type: "email",
-    hrefFn: (val) => `mailto:${val}`,
-    icon: "envelope",
-    a11yLabel: "Email",
-  },
-};
 ---
 
 <SitePageLayout>
@@ -136,15 +107,10 @@ const socialConfigMap: Record<SocialVal, SocialConfig> = {
         {"The Why Grief Matters Team"}
       </Typography>
     </Spacer>
-    <Button
-      as="a"
-      colorVariant="secondary"
-      href={`/about`}
-      class="inline-block"
-    >
+    <Button as="a" colorVariant="secondary" href={`/about`} inline>
       <Typography>
         {"Back to "}
-        <strong class="text-bold">
+        <strong>
           {"About Us"}
         </strong>
       </Typography>
@@ -172,76 +138,7 @@ const socialConfigMap: Record<SocialVal, SocialConfig> = {
     <Stack spacing={2}>
       {
         coreTeamSectionMembers.map((member) => (
-          <div
-            class:list={[
-              paddingBottomMap[4],
-              marginBottomMap[4],
-              "not-last:border-b border-b-line-coolNeutral--default",
-            ]}
-          >
-            <div
-              class:list={[
-                "space-y-3  md:gap-6",
-                member.data.avatar && "md:grid md:grid-cols-[1fr_2fr]",
-              ]}
-            >
-              {member.data.avatar && (
-                <div class="flex justify-center md:block">
-                  <PersonAvatar
-                    image={member.data.avatar}
-                    name={member.data.fullName}
-                  />
-                </div>
-              )}
-              <Stack spacing={2}>
-                <div>
-                  <Typography as="h3" variant="title-3">
-                    {member.data.fullName}
-                  </Typography>
-                  <Typography variant="subtitle-1">
-                    {member.data.role}
-                  </Typography>
-                </div>
-                {member.data.shortBio && (
-                  <PortableTextContentBlock
-                    portableText={member.data.shortBio}
-                  />
-                )}
-                {member.data.socials && (
-                  <div class="flex gap-3">
-                    {Object.entries(member.data.socials).map(([key, val]) => {
-                      if (!val) {
-                        return null;
-                      }
-
-                      const socialConfig = socialConfigMap[key as SocialVal];
-
-                      return (
-                        <a
-                          class="text-onSurface-coolNeutral--muted"
-                          href={socialConfig.hrefFn(val)}
-                        >
-                          <Icon
-                            size={3}
-                            getIcon={(icons) =>
-                              icons[socialConfig.icon as IconKey]
-                            }
-                          />
-                          <span class="sr-only">{socialConfig.a11yLabel}</span>
-                        </a>
-                      );
-                    })}
-                  </div>
-                )}
-                {member.data.personalStory && (
-                  <Link
-                    to={`/about/${kebabCase(member.data.fullName)}`}
-                    label="Read More"
-                  />
-                )}
-              </Stack>
-            </div>
-          </div>
+          <TeamMemberCard member={member} />
         ))
       }
     </Stack>
@@ -270,13 +167,13 @@ const socialConfigMap: Record<SocialVal, SocialConfig> = {
           />
         </Container>
         <Container paddingY={4}>
-          <div class="columns-2">
+          <div class="volunteer-columns">
             {volunteerGroups.map((group) => (
               <PersonGroupRenderer personGroupRef={group.refId.id} />
             ))}
           </div>
         </Container>
-        <div class="text-center">
+        <div class="center">
           <Link to={`/about`}>
             {"Back to "}
             <strong>{"About Us"}</strong>
@@ -286,3 +183,12 @@ const socialConfigMap: Record<SocialVal, SocialConfig> = {
     )
   }
 </SitePageLayout>
+
+<style>
+  .center {
+    text-align: center;
+  }
+  .volunteer-columns {
+    columns: 2;
+  }
+</style>

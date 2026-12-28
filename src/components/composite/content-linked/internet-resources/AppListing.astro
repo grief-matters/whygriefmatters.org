@@ -7,6 +7,7 @@ import Badge from "@ui/base/Badge.astro";
 import StarRating from "@ui/base/StarRating.astro";
 import Typography from "@ui/base/Typography.astro";
 import Stack from "@ui/base/Stack.astro";
+import StoreBadgeLink from "./StoreBadgeLink.astro";
 
 interface Props {
   entry: CollectionEntry<"apps">;
@@ -23,16 +24,16 @@ const filterAttrs = await getResourceFilterAttrs(entry);
       {entry.data.title}
     </Typography>
 
-    <div class="flex flex-col sm:flex-row gap-6">
+    <div class="media-layout">
       {
         entry.data.appleIconUrl && (
-          <div class="shrink-0">
+          <div class="media">
             <img
               src={entry.data.appleIconUrl}
               alt={`${entry.data.title} app icon`}
               width="100"
               height="100"
-              class="rounded-3xl"
+              class="artwork"
               loading="lazy"
             />
           </div>
@@ -47,17 +48,17 @@ const filterAttrs = await getResourceFilterAttrs(entry);
         {
           (entry.data.applePrice !== null ||
             entry.data.appleRating !== null) && (
-            <div class="flex gap-3">
+            <div class="price-rating">
               {entry.data.applePrice !== null && (
                 <Badge label={entry.data.applePrice} />
               )}
               {entry.data.appleRating !== null &&
                 entry.data.appleRatingCount !== null && (
-                  <div class="flex items-center gap-1.5">
+                  <div class="cluster" data-gap="1" data-nowrap>
                     <Typography variant="subtitle-1" colorVariant="coolNeutral">
                       App store rating:{" "}
                     </Typography>
-                    <span class="text-onSurface-coolNeutral--default">
+                    <span class="rating">
                       <StarRating
                         rating={entry.data.appleRating}
                         count={entry.data.appleRatingCount}
@@ -69,35 +70,23 @@ const filterAttrs = await getResourceFilterAttrs(entry);
             </div>
           )
         }
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="cluster" data-gap="2">
           {
             entry.data.appleUrl && (
-              <a
-                class="block"
-                rel="noopener noreferrer"
-                target="_blank"
+              <StoreBadgeLink
                 href={entry.data.appleUrl}
-              >
-                <span class="sr-only">Download on the Apple App Store</span>
-                <img class="h-10" height="40" src="/img/apple-app-store.svg" />
-              </a>
+                label="Download on the Apple App Store"
+                src="/img/apple-app-store.svg"
+              />
             )
           }
           {
             entry.data.playStoreUrl && (
-              <a
-                class="block"
-                rel="noopener noreferrer"
-                target="_blank"
+              <StoreBadgeLink
                 href={entry.data.playStoreUrl}
-              >
-                <span class="sr-only">Download on the Google Play Store</span>
-                <img
-                  class="h-10"
-                  height="40"
-                  src="/img/google-play-store.svg"
-                />
-              </a>
+                label="Download on the Google Play Store"
+                src="/img/google-play-store.svg"
+              />
             )
           }
         </div>
@@ -105,3 +94,29 @@ const filterAttrs = await getResourceFilterAttrs(entry);
     </div>
   </Stack>
 </article>
+
+<style>
+  .media-layout {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .media {
+    flex-shrink: 0;
+  }
+  .artwork {
+    border-radius: var(--radius-3xl);
+  }
+  .price-rating {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .rating {
+    color: var(--color-on-surface-cool-neutral-default);
+  }
+  @media (min-width: 40rem) {
+    .media-layout {
+      flex-direction: row;
+    }
+  }
+</style>

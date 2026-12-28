@@ -1,0 +1,83 @@
+/*
+ * Text presets: map the `TextPreset` prop onto font tokens, once.
+ * Imported into the `props` layer by global.css.
+ *
+ *   <a data-text="button-1" data-text-color="primary">
+ *
+ * Color comes from the text palette (see palettes.css); add
+ * data-prominence="muted" for the muted shade.
+ */
+
+[data-text] {
+  color: var(--palette-text);
+}
+[data-text][data-prominence="muted"] {
+  color: var(--palette-text-muted);
+}
+
+[data-text="title-1"] {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-4xl);
+  line-height: var(--line-height-4xl);
+  font-weight: 700;
+}
+[data-text="title-2"] {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-3xl);
+  font-weight: 700;
+}
+[data-text="title-3"] {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-2xl);
+  line-height: var(--line-height-2xl);
+  font-weight: 700;
+}
+[data-text="title-4"] {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-xl);
+  font-weight: 700;
+}
+[data-text="title-5"] {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-lg);
+  font-weight: 700;
+}
+[data-text="body-2"] {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-lg);
+  font-weight: 400;
+}
+[data-text="body-1"] {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
+  font-weight: 400;
+}
+[data-text="body-small"] {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  font-weight: 400;
+}
+[data-text="subtitle-1"] {
+  font-family: var(--font-sans-b);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  font-weight: 400;
+}
+[data-text="button-1"] {
+  font-family: var(--font-sans-a);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
+  font-weight: 700;
+}
+[data-text="button-2"] {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
+  font-weight: 700;
+}

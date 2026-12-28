@@ -1,11 +1,5 @@
 ---
-import {
-  marginBottomMap,
-  marginSettingMap,
-  paddingBottomMap,
-  paddingSettingMap,
-  type SpaceSetting,
-} from "@styles/utils/spacing";
+import type { SpaceSetting } from "@styles/types";
 
 interface Props {
   padding?: SpaceSetting;
@@ -18,12 +12,10 @@ const { paddingBottom, marginBottom, padding, margin } = Astro.props;
 ---
 
 <div
-  class:list={[
-    paddingBottom && paddingBottomMap[paddingBottom],
-    marginBottom && marginBottomMap[marginBottom],
-    padding && paddingSettingMap[padding],
-    margin && marginSettingMap[margin],
-  ]}
+  data-padding={padding}
+  data-margin={margin}
+  data-padding-bottom={paddingBottom}
+  data-margin-bottom={marginBottom}
 >
   <slot />
 </div>
